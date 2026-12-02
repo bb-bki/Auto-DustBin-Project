@@ -4,8 +4,8 @@ import math
 import sys
 from build123d import Pos, Axis
 from params import Params
-from build_step2 import (layout, blk, cylz, make_body, make_lid, make_pin, make_plinth,
-                         make_tray, make_rod)
+from build_parts import (layout, blk, cylz, make_body, make_lid, make_pin, make_plinth,
+                         make_tray, make_rod, make_sensor_plate)
 
 p = Params.tidy()
 L = layout(p)
@@ -13,11 +13,15 @@ b, s = p.board, p.servo
 
 body, lid, pin = make_body(p, L), make_lid(p, L), make_pin(p, L)
 plinth, tray = make_plinth(p, L), make_tray(p, L)
+plate = Pos(0, L.y_front + p.pod_plate_t, L.pod_zc) * make_sensor_plate(p, L)
 
 
 def rod_at(phi_deg):
     z = L.z_pin0 + s.horn_arm * math.sin(math.radians(phi_deg))
     return Pos(0, L.rod_y, z) * make_rod(p, L)
+
+
+axis_open = lambda a: lid.rotate(Axis((0, L.hinge_y, L.hinge_z), (1, 0, 0)), -a)
 
 
 def vol(a, c):
@@ -58,17 +62,19 @@ checks += [
     ("rod (open) vs tray", vol(rod_at(90), tray)),
     ("lid (closed) vs body", vol(lid, body)),
     ("hinge pin vs lid+body (pin sits in holes)", vol(pin, lid) + vol(pin, body)),
+    ("sensor front plate vs body (fits its rebate)", vol(plate, body)),
     ("body vs plinth", vol(body, plinth)),
     ("tray vs plinth", vol(tray, plinth)),
 ]
-axis_open = lambda a: lid.rotate(Axis((0, L.hinge_y, L.hinge_z), (1, 0, 0)), -a)
-for a in (10, 20, 30, 45, 60, round(L.open_angle)):
-    checks.append((f"lid at {a} deg vs body", vol(axis_open(a), body)))
+for a in (10, 20, 30, 45, 60, 70, 80, 85, p.lid_max_angle - 0.5, p.lid_max_angle):
+    checks.append((f"lid at {a:g} deg vs body", vol(axis_open(a), body)))
 
 # positive controls: these MUST overlap, proving the intersection test works
 controls = [
     ("control: board underside envelope vs standoffs", vol(board_under, tray)),
     ("control: rod fully up vs closed lid", vol(rod_at(90), lid)),
+    (f"control: lid forced to {p.lid_max_angle + 3:.0f} deg hits the hard stop", vol(axis_open(p.lid_max_angle + 3), body)),
+    (f"control: lid forced to {p.lid_max_angle + 8:.0f} deg hits the hard stop", vol(axis_open(p.lid_max_angle + 8), body)),
 ]
 bad_controls = [n for n, v in controls if v <= 1.0]
 for n, v in controls:
@@ -77,7 +83,12 @@ for n, v in controls:
 # real opening angle: the largest lid angle the fully raised rod can still reach
 rod_up = rod_at(90)
 reach = max((a for a in range(0, 90) if vol(rod_up, axis_open(a)) > 0.0), default=0)
-print(f"fully raised rod can still touch the lid underside up to {reach} deg (design estimate {L.open_angle:.0f} deg)")
+print(f"fully raised rod (servo 90 deg) can lift the lid up to {reach} deg, hard stop at {p.lid_max_angle:.0f} deg")
+for target in (60, 70, 80):
+    need = next((f for f in range(0, 91) if vol(rod_at(f), axis_open(target)) > 0.0), None)
+    print(f"servo angle needed to hold the lid at {target} deg: {need} deg")
+if reach >= p.lid_max_angle:
+    print("FAIL: servo at 90 deg would drive the lid into the hard stop"); bad_controls.append("reach vs stop")
 
 fails = len(bad_controls)
 for name, v in checks:

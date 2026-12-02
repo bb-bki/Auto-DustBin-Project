@@ -1,10 +1,13 @@
-"""Build the v2 printable parts (STEP 1: parametric recreation of v1).
+"""LEGACY STEP 1: parametric recreation of the v1 STL files (kept as proof that the
+parametric approach reproduces v1; the final design is in ../build_parts.py).
 
-Run:  python build_v2.py            -> tidy preset into ./stl
-      python build_v2.py --v1       -> v1-faithful preset into ./stl_v1check
+Run:  python build_v1_recreation.py --v1   -> ./_out/v1_exact (compare with validate_v1_recreation.py)
+      python build_v1_recreation.py        -> ./_out/tidy
 """
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from build123d import (Box, Cylinder, Ellipse, Pos, Rotation, Align, Axis,
                        extrude, fillet, export_stl)
 from params import Params
@@ -60,8 +63,8 @@ def make_box(p: Params):
 def main():
     v1 = "--v1" in sys.argv
     p = Params.v1() if v1 else Params.tidy()
-    out = Path(__file__).parent / ("stl_v1check" if v1 else "stl")
-    out.mkdir(exist_ok=True)
+    out = Path(__file__).resolve().parent / "_out" / ("v1_exact" if v1 else "tidy")
+    out.mkdir(parents=True, exist_ok=True)
     for name, part in (("dustbin_body", make_body(p)),
                        ("dustbin_lid", make_lid(p)),
                        ("electronics_box_legacy", make_box(p))):

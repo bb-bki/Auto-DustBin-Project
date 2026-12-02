@@ -1,11 +1,11 @@
-"""Check the v1-faithful rebuild (stl_v1check/) against the original v1 STLs.
-Run build_v2.py --v1 first. Reports volume error and surface distance."""
+"""Check the v1-faithful rebuild (_out/v1_exact/) against the original v1 STLs.
+Run build_v1_recreation.py --v1 first. Reports volume error and surface distance."""
 from pathlib import Path
 import numpy as np
 import trimesh
 
-here = Path(__file__).parent
-v1dir = here.parent / "v1"
+here = Path(__file__).resolve().parent
+v1dir = here.parents[2] / "v1"
 
 def load_aligned(path):
     m = trimesh.load(path)
@@ -31,5 +31,5 @@ print(f"{'part':24s}{'v1 vol':>10s}{'new vol':>10s}{'err %':>8s}{'mean d':>8s}{'
 for name, ref, f in (("dustbin_body", body, "dustbin_body.stl"),
                      ("dustbin_lid", lid, "dustbin_lid.stl"),
                      ("electronics_box_legacy", box, "electronics_box_legacy.stl")):
-    va, vb, mean, p99, mx = pair(ref, here / "stl_v1check" / f)
+    va, vb, mean, p99, mx = pair(ref, here / "_out" / "v1_exact" / f)
     print(f"{name:24s}{va:10.0f}{vb:10.0f}{100*(vb-va)/va:8.2f}{mean:8.3f}{p99:8.3f}{mx:8.3f}")

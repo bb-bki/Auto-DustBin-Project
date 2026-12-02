@@ -1,4 +1,4 @@
-"""Side section (x = 0 and x = servo centre) of the STEP 2 assembly -> reference/step2_section.png"""
+"""Side section (x = 0 and x = servo centre) of the assembly -> docs/cad/images/section_closed.png"""
 import math, tempfile
 from pathlib import Path
 import numpy as np, trimesh
@@ -7,7 +7,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from build123d import Pos, export_stl
 from params import Params
-from build_step2 import *
+from build_parts import *
 
 p = Params.tidy(); L = layout(p); s = p.servo
 parts = {
@@ -22,7 +22,7 @@ for n, (part, col) in parts.items():
     meshes[n] = (trimesh.load(f), col)
 
 fig, axes = plt.subplots(1, 2, figsize=(16, 11))
-for ax, xv, title in ((axes[0], 0.0, "Section x = 0 (rod, spine, front rib)"), (axes[1], L.servo_xc, "Section through servo")):
+for ax, xv, title in ((axes[0], 0.0, "Section x = 0 (rod, hinge, sensor pod)"), (axes[1], L.servo_xc, "Section through servo")):
     for n, (m, col) in meshes.items():
         sec = m.section(plane_origin=[xv, 0, 0], plane_normal=[1, 0, 0])
         if sec is None: continue
@@ -30,7 +30,8 @@ for ax, xv, title in ((axes[0], 0.0, "Section x = 0 (rod, spine, front rib)"), (
             d = np.array(d); ax.plot(d[:, 1], d[:, 2], color=col, lw=1.4)
     ax.set_aspect("equal"); ax.set_title(title); ax.grid(alpha=.2)
     ax.set_xlabel("y (front -> back), mm"); ax.set_ylabel("z, mm")
-fig.suptitle("Auto-DustBin v2 STEP 2 (blue body, orange lid, green plinth, purple tray, red rod)")
-Path(__file__).parent.joinpath("reference").mkdir(exist_ok=True)
-fig.savefig(Path(__file__).parent / "reference" / "step2_section.png", dpi=80, bbox_inches="tight")
+fig.suptitle("Auto-DustBin v2 (blue body, orange lid, green plinth, purple tray, red rod)")
+img = Path(__file__).resolve().parents[4] / "docs" / "cad" / "images"
+img.mkdir(parents=True, exist_ok=True)
+fig.savefig(img / "section_closed.png", dpi=80, bbox_inches="tight")
 print("saved")

@@ -14,7 +14,7 @@ from dataclasses import dataclass, field, replace
 # ---------------------------------------------------------------- electronics
 @dataclass(frozen=True)
 class Board:
-    """Custom hand-wired perfboard controller. See BOARD.md and reference/ photos.
+    """Custom hand-wired perfboard controller. See docs/cad/BOARD.md and docs/cad/images/.
     length, width, total_height and the mounting hole numbers were supplied by the
     user. Fields marked (est) are estimates and should be verified with calipers."""
     length: float = 70.0          # long edge
@@ -113,41 +113,45 @@ class Params:
     box_inner_x: float = 0.0   # 0 = derive from board + clearance
     box_inner_y: float = 0.0
 
-    # ======================= STEP 2 =======================
-    # --- plinth (holds board and servo, hidden under the bin)
+    # ======================= STEP 2 (flush outer shell) =======================
+    # The bin cavity is bin_w - 2*wall_x by bin_d - 2*wall_y. Everything else (rear
+    # column, front pod, plinth) is absorbed into thicker walls so the outside is one
+    # flush box. Outer footprint is derived in build_parts.layout().
     plinth_wall: float = 3.0
     base_t: float = 3.0           # removable base tray plate
     top_t: float = 5.0            # plinth top plate under the bin
     board_gap: float = 1.0        # air under the lowest solder joint
     board_top_clear: float = 2.0  # air above the tallest part
-    reveal: float = 3.0           # plinth sticks out past spine and rib by this (also room for the M2 pin screw head behind the rod foot)
     partition_t: float = 3.0      # wall that holds the servo tabs
     m3_clear: float = 3.4
     m3_pilot: float = 2.5
     usb_z: float = 11.0           # (est) USB-C centre above the PCB top
     usb_slot_w: float = 11.0
     usb_slot_h: float = 5.5
-    plinth_led_x: float = 30.0    # centre of the LED pair on the plinth front
-    plinth_led_z: float = 22.0
     power_port_x: float = 30.0    # elliptical cable port in the plinth rear
     power_port_z: float = 16.0
-    # --- rear spine (push rod channel and hinge)
-    spine_w: float = 16.0
-    spine_d: float = 10.0
+    # --- push rod and hinge
     rod_d: float = 3.0
     rod_clear: float = 0.4
     foot_t: float = 2.2
-    # --- front rib and sensor pod
-    rib_w: float = 14.0
-    rib_d: float = 8.0
-    cable_ch_w: float = 10.0
-    cable_ch_d: float = 4.0
-    pod_wall: float = 2.0
+    rod_wall: float = 5.0         # cavity back face to rod axis
+    rod_to_hinge: float = 7.2     # push point distance in front of the hinge axis
+    lid_gap: float = 0.3
+    lid_max_angle: float = 88.0   # hard stop. Rod reaches about 86 at servo 90 deg, stop sits just beyond
+    lug_len: float = 9.0          # stop lug behind the hinge axis
+    lug_t: float = 3.0
+    lug_x0: float = 6.8
+    lug_x1: float = 16.0
+    # --- front pod (recessed into the front wall) and conduit
+    pod_wall: float = 2.0         # wall between pod and cavity
     pod_plate_t: float = 2.0
     pod_wire_space: float = 4.0
-    pod_z_below_rim: float = 20.0
     pod_pcb_clear: float = 1.4
-    lid_gap: float = 0.3
+    pod_rebate: float = 2.0       # step the front plate sits on, per side
+    pod_z_below_rim: float = 32.0 # sensor centre below the bin rim
+    led_zone: float = 11.0        # pod height above the sensor board for the two LEDs
+    cable_ch_w: float = 12.0      # conduit shared by sensor and LED wires
+    cable_ch_d: float = 5.0
 
     board: Board = field(default_factory=Board)
     servo: Servo = field(default_factory=Servo)

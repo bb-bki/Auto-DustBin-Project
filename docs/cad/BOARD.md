@@ -1,7 +1,7 @@
 # Custom controller board
 
 Hand-wired perfboard that carries the controller, level shifter and screw terminals.
-Photos are in `reference/`:
+Photos are in `images/`:
 - `board_side_profile.jpg` shows height, USB-C orientation and the standoff-free underside.
 - `board_underside_wiring.jpg` shows the point-to-point wiring.
 - `board_top_view.jpg` shows component layout and jumper leads.
@@ -28,7 +28,7 @@ The 2.5 mm holes are too small for M3. Use M2 or M2.5 screws and standoffs.
 - **Underside:** hand point-to-point wiring with exposed solder joints. Needs standoffs, and must not touch metal or the servo.
 
 ## Terminal mapping (to be filled in)
-Left, right, top and bottom follow `reference/board_top_view.jpg`, with the USB-C port at the bottom.
+Left, right, top and bottom follow `images/board_top_view.jpg`, with the USB-C port at the bottom.
 
 | Terminal block | Position | Pin | Connects to | Wire colour |
 |---|---|---|---|---|
@@ -44,10 +44,10 @@ Left, right, top and bottom follow `reference/board_top_view.jpg`, with the USB-
 | | 3 | | | |
 | | 4 | | | |
 
-## Constraints for the STEP 2 compartment
-These come from the board and are the reason the compartment is sized the way it will be. All use the numbers above.
+## Constraints for the plinth compartment
+These come from the board and are the reason the plinth is sized the way it is. All use the numbers above.
 1. **Height.** The 24 mm already includes the underside, so the internal height is 24 mm + 1 mm gap under the lowest joint + about 2 mm above = at least 27 mm.
-2. **Footprint.** Board is 70 x 50 mm. The bin interior is 72 x 92 mm, so the 70 mm edge only just fits across the 72 mm width. With jumper leads, the footprint is about 50 + 11 + 17 = 78 mm across the lead direction, so the board should be turned with its 70 mm edge across X and the leads running along Y (92 mm available). Leads leave little room, so shorter or right-angle leads, or a base plinth slightly wider than the bin, are options to decide in STEP 2.
+2. **Footprint.** Board is 70 x 50 mm. The bin interior is 72 x 92 mm, so the 70 mm edge only just fits across the 72 mm width. With jumper leads, the footprint is about 50 + 11 + 17 = 78 mm across the lead direction, so the board should be turned with its 70 mm edge across X and the leads running along Y (92 mm available). The plinth is 86 mm wide, slightly wider than the bin cavity, which gives the leads room (decided with you).
 3. **Standoffs.** Four M2 or M2.5 standoffs at the corner holes, at least 6 mm tall (5 mm underside protrusion + 1 mm gap).
 4. **USB-C access.** The port is needed to reprogram the controller, so the compartment needs a reachable opening or a removable panel on the short edge it faces.
 5. **Servo and board share the compartment.** SG90 is 22.7 mm tall plus tabs, so the compartment layout has to place the servo beside the board, not above it.
