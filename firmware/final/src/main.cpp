@@ -17,7 +17,7 @@ Servo servo;
 void setup() {
   // put your setup code here, to run once:
   Serial.begin(115200);
-  Serial.println("Hello, Auto Dust Bin v3!");
+  Serial.println("Hello, Auto Dust Bin v4!");
 
   pinMode(TRIG_PIN, OUTPUT);
   pinMode(ECHO_PIN, INPUT);
@@ -52,7 +52,7 @@ void loop() {
     digitalWrite(GREE_PIN, LOW);
     Serial.println("Bin closed");
   } else if (distance <= 20) { // Open the bin
-    servo.write(104);
+    servo.write(88);
     digitalWrite(REDD_PIN, LOW);
     digitalWrite(GREE_PIN, HIGH);
     Serial.println("Bin open");
