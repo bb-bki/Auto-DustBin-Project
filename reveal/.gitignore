@@ -1,0 +1,8 @@
+node_modules/
+out/*.png
+out/fr*/
+out/v_*
+out/run1.mp4
+out/*.pdf
+out/*.log
+out/dk-*
