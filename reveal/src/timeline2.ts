@@ -288,8 +288,8 @@ export const cameraAt = (f: number) => {
 	const right = new THREE.Vector3(Math.cos(az), 0, -Math.sin(az)).multiplyScalar(p.tx * S);
 	const position = new THREE.Vector3(Math.sin(az) * p.d * S, p.h * S, Math.cos(az) * p.d * S).add(right);
 	const target = new THREE.Vector3(0, p.th * S, 0).add(right);
-	const pk = pulse(f);
-	return {position, target, fov: p.fov * (1 - 0.012 * pk), roll: THREE.MathUtils.degToRad(p.roll)};
+	
+	return {position, target, fov: p.fov, roll: THREE.MathUtils.degToRad(p.roll)};
 };
 
 export const projectToScreen = (pMm: Vec3, f: number) => {
