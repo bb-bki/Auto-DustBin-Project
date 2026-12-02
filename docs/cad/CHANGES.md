@@ -45,10 +45,10 @@ Full design, numbers and reasons are in `DESIGN.md`. Rows 14 to 23 were the firs
 | 15 | Removable base tray carries board standoffs and the servo wall | Electronics stay hidden but can be serviced: open the lid, pull the rod up, undo four screws, the tray comes out with everything mounted. |
 | 16 | SG90 mounted on its side behind a partition, crank pin driving a slot in the rod foot | Fits the 27 mm tall interior. A 0 to 90 degree servo turn gives a 16 mm rod stroke, matching the 0 to 90 degree range in `Research.md`. |
 | 17 | 3 mm push rod runs up a channel in the rear wall and lifts the lid from below | The stick mechanism you asked for. The wall hides the rod and carries the hinge, so nothing shows outside. |
-| 18 | Pin hinge at the rear (lid, body, lid knuckles, 3 mm pin) | Lid opens about its back edge. The rod pushes 7.2 mm in front of the hinge axis. |
+| 18 | Pin hinge at the rear (lid, body, lid knuckles, 3 mm pin) | Lid opens about its back edge. The rod pushes 7.2 mm in front of the hinge axis. Replaced by two hinges in row 32. |
 | 19 | HC-SR04 moved to a front pod near the top, wiring channel down into the plinth | Sensor on the front as you wanted, with no electronics or wires inside the bin. |
 | 20 | v1 side window, LED holes and cable port removed from the bin | They were for electronics inside the bin. The bin cavity is now plain and empty. |
-| 21 | USB-C slot and power cable port moved to the plinth | They sit at the electronics level. The USB-C slot is on the front wall so the controller can be reprogrammed. |
+| 21 | USB-C slot and power cable port moved to the plinth | They sit at the electronics level. The USB-C slot is on the front wall so the controller can be reprogrammed. Both removed again in row 34. |
 | 22 | Four M3 screws fix the bin to the plinth from inside the bin floor | Simple and strong. |
 | 23 | Interference checks (`src/check_assembly.py`) | Proves board, servo, rod stroke and lid swing do not collide, and that the check itself works (positive controls that must fail). |
 | 24 | LEDs moved up into the sensor pod, above the HC-SR04, in two 6 mm holes in the front plate, 12 mm apart | You asked for it. Indicators now sit at the front where people look, directly above the sensor. Replaces the LED holes on the plinth front from row 21, which are removed. |
@@ -60,7 +60,17 @@ Full design, numbers and reasons are in `DESIGN.md`. Rows 14 to 23 were the firs
 | 30 | Lid is a flat plate flush with the body footprint (corners rounded), with the 2 mm locating lip kept underneath | Matches the flush body. The lid now covers the full footprint, so there is no ledge. |
 | 31 | Folder tidied | Scripts in `src/`, legacy v1 recreation in `src/legacy/`, final STL in `stl/`, demo in `demo/`. All documents and images moved to `docs/cad/` at the repo root. Superseded outputs (old `stl/`, `stl_step2/`, `stl_v1check/`) deleted, because they were out of date and could be printed by mistake. The legacy script now writes its output to a git-ignored `_out/` folder. |
 
+## Revision 3: second hinge, guides, no plinth holes, lit logo
+| # | Change | Reason |
+|---|---|---|
+| 32 | Two pin hinges at x = +29 and -29 mm replace the single central hinge. Each is 22.8 mm wide: an 8 mm bin knuckle between two 7 mm lid knuckles, on its own 3 x 24 mm pin | With one narrow hinge in the middle the lid could rock and swing side to side. Two hinges 58 mm apart hold it square, and the lid knuckles trap each bin knuckle so the lid can only slide 0.8 mm along the axis per hinge. Print the hinge pin twice. Spacing, widths and pin overhang are `Hinge.x_pos`, `body_half`, `lid_len`, `pin_over` in `params.py`. |
+| 33 | 0.8 mm lead-in chamfer on the bottom edge of the lid's locating lip | The 2 mm lip already centres the lid on the cavity. The chamfer lets it guide itself in as the lid closes, even if it lands slightly off. The two 3 mm lugs behind the hinge and the 88 degree stop are unchanged. |
+| 34 | USB-C slot (plinth front) and power cable port (plinth rear) removed. Switches `usb_slot_on` and `power_port_on` in `params.py` bring them back | You asked for it. The rear oval hole was the power cable port, so the plinth is now fully closed. Reprogramming or powering the controller now means taking the base tray out (4 screws) or turning a switch back on. |
+| 35 | Lit KangaLife logo on the bin front, below the sensor: new `logo_plate` part (76 x 24 x 2 mm) with the logo engraved 1.2 mm deep, leaving a 0.8 mm skin that glows when lit from behind | You asked for it. The mark follows `Logo.tsx` in the reveal project and the wordmark is built from simple strokes, so no font is needed to rebuild it. Print the plate engraved face up in white or natural PLA. Strokes are 1.2 mm or more. |
+| 36 | LED bay behind the logo: 70 x 18 x 9 mm pocket in the front wall, with three 5.2 mm LED seats 24 mm apart in its back face. The bay joins the existing wiring conduit | Room for three 5 mm LEDs facing forward, about 3 mm behind the skin. LED wires run through the bay to the conduit and down to the plinth. The bay stops 8.6 mm short of the bin cavity (checked). Plate fits a rebate in the front face and is glued in. |
+| 37 | Interference checks extended | New checks: logo plate fits its rebate, LED bay does not break into the cavity or touch the sensor plate, and both hinge pins sit in their holes. Lid is still clear of the body from 0 to 88 degrees. |
+
 ## Firmware note
-`firmware/final/src/main.cpp` opens the lid with `servo.write(104)`. With this crank, 104 degrees swings the pin outside the foot slot and would jam it, and it is past the 88 degree lid stop. Use 90 degrees or less. The firmware has not been changed.
+`firmware/final/src/main.cpp` previously opened the lid with `servo.write(104)`, which swings the crank pin outside the foot slot and goes past the 88 degree lid stop. It now writes 88, which is within the 90 degree crank range and just under the stop. The lid reaches about 85 degrees at full stroke.
 
 Open items: see "Assumptions to test fit" in `DESIGN.md`.

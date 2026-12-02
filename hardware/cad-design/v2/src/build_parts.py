@@ -8,7 +8,7 @@ import math
 from pathlib import Path
 from types import SimpleNamespace
 from build123d import (Box, Cylinder, Ellipse, Pos, Rotation, Align, Axis,
-                       extrude, fillet, export_stl)
+                       extrude, fillet, chamfer, export_stl)
 from params import Params
 
 C = (Align.CENTER, Align.CENTER, Align.MIN)
@@ -28,6 +28,10 @@ def cyly(r, y0, y1, x, z):
 
 def cylz(r, z0, z1, x, y):
     return Pos(x, y, (z0 + z1) / 2) * Cylinder(r, z1 - z0)
+
+
+def hinge_xs(p):
+    return (-p.hinge.x_pos, p.hinge.x_pos)
 
 
 def round_vertical(part, r):
@@ -111,9 +115,11 @@ def make_body(p, L):
     body = body - blk(-p.cable_ch_w / 2, p.cable_ch_w / 2, L.cable_y0, L.cable_y1, z0 - 1, L.pod_z0 + 1)
     # rod channel through the rear column
     body = body - cylz((p.rod_d + p.rod_clear) / 2, z0 - 1, z1 + 1, 0, L.rod_y)
-    # hinge: middle knuckle fused to the rear column top
+    # two hinges: a knuckle on each side, fused to the rear column top
     hy, hz, br = L.hinge_y, L.hinge_z, p.hinge.barrel_d / 2
-    body = body + blk(-6, 6, hy - 3, hy, z1 - 0.5, hz) + cylx(br, -6, 6, hy, hz)
+    bh = p.hinge.body_half
+    for xc in hinge_xs(p):
+        body = body + blk(xc - bh, xc + bh, hy - 3, hy, z1 - 0.5, hz) + cylx(br, xc - bh, xc + bh, hy, hz)
     # hard stop: slots in the rear column for the lid lugs. The slot floor is the stop face.
     # The material left behind forms a flat stop face that is coplanar with the lug's
     # underside when the lid is at lid_max_angle, so the lug lands face to face.
@@ -127,7 +133,12 @@ def make_body(p, L):
     for sx in (-1, 1):
         for sy in (-1, 1):
             body = body - cylz(p.m3_clear / 2, z0 - 1, z0 + p.floor_t + 1, sx * 30, sy * 40)
-    return body - cylx(p.hinge.pin_d / 2 + p.hinge.clearance / 2, -7, 7, hy, hz)
+    for xc in hinge_xs(p):
+        body = body - cylx(p.hinge.pin_d / 2 + p.hinge.clearance / 2, xc - bh - 1, xc + bh + 1, hy, hz)
+    # lit logo: rebate for the plate, LED bay behind it and three LED seats
+    if p.logo_on:
+        body = body - logo_cuts(p, L)
+    return body
 
 
 def make_lid(p, L):
@@ -137,20 +148,39 @@ def make_lid(p, L):
     front = plate.edges().filter_by(Axis.Z).filter_by_position(Axis.Y, L.y_front - 0.1, L.y_front + 0.1)
     plate = fillet(front, p.corner_r)
     c = p.lid_lip_clearance
-    plate = plate + blk(-(p.inner_w / 2 - c), p.inner_w / 2 - c, -(p.inner_d / 2 - c), p.inner_d / 2 - c,
-                        zt - p.lid_lip_h, zt)
+    lip = blk(-(p.inner_w / 2 - c), p.inner_w / 2 - c, -(p.inner_d / 2 - c), p.inner_d / 2 - c,
+              zt - p.lid_lip_h, zt)
+    if p.lid_lip_h > 0:   # lead-in chamfer so the lid centres itself as it closes
+        lip = chamfer(lip.edges().filter_by_position(Axis.Z, zt - p.lid_lip_h - 0.01, zt - p.lid_lip_h + 0.01), 0.8)
+    plate = plate + lip
     g = p.hinge.clearance
-    plate = plate - blk(-(6 + g), 6 + g, hy - 5, hy + 10, zt - 5, zt + p.lid_t + 1)
+    bh, kl = p.hinge.body_half, p.hinge.lid_len
     for sx in (-1, 1):
-        x0, x1 = sorted((sx * (6 + g), sx * (6 + g + 10)))
-        plate = plate + cylx(br, x0, x1, hy, hz)
+        xc = sx * p.hinge.x_pos
+        # notch for the bin knuckle, then a lid knuckle on each side of it
+        plate = plate - blk(xc - (bh + g), xc + (bh + g), hy - 5, hy + 10, zt - 5, zt + p.lid_t + 1)
+        for sd in (-1, 1):
+            xa = xc + sd * (bh + g)
+            x0, x1 = sorted((xa, xa + sd * kl))
+            plate = plate + cylx(br, x0, x1, hy, hz)
         lx0, lx1 = sorted((sx * p.lug_x0, sx * p.lug_x1))
         plate = plate + blk(lx0, lx1, hy, hy + p.lug_len, hz - p.lug_t / 2, hz + p.lug_t / 2)
-    return plate - cylx(p.hinge.pin_d / 2 + p.hinge.clearance / 2, -(17 + g), 17 + g, hy, hz)
+    for xc in hinge_xs(p):
+        half = bh + g + kl + p.hinge.pin_over + 0.2   # also clears the pin ends
+        plate = plate - cylx(p.hinge.pin_d / 2 + p.hinge.clearance / 2, xc - half, xc + half, hy, hz)
+    return plate
 
 
 def make_pin(p, L):
-    return cylx(p.hinge.pin_d / 2, -17, 17, L.hinge_y, L.hinge_z)
+    """One hinge pin in its place on the right hand hinge. Print two."""
+    h = p.hinge
+    half = h.body_half + h.clearance + h.lid_len + h.pin_over
+    return cylx(h.pin_d / 2, h.x_pos - half, h.x_pos + half, L.hinge_y, L.hinge_z)
+
+
+def make_pins(p, L):
+    """Both pins, for assembly checks."""
+    return make_pin(p, L) + Pos(-2 * p.hinge.x_pos, 0, 0) * make_pin(p, L)
 
 
 def make_plinth(p, L):
@@ -167,13 +197,16 @@ def make_plinth(p, L):
             shell = shell - cylz(p.m3_pilot / 2, L.plinth_h - 4, L.plinth_h + 1, sx * 30, sy * 40)
     shell = shell - cylz((p.rod_d + p.rod_clear) / 2, L.ceil_z - 1, L.plinth_h + 1, 0, L.rod_y)
     shell = shell - blk(-p.cable_ch_w / 2, p.cable_ch_w / 2, L.cable_y0, L.cable_y1, L.ceil_z - 1, L.plinth_h + 1)
-    ux = (L.board_x0 + L.board_x1) / 2
-    uz = L.pcb_z1 + p.usb_z
-    shell = shell - blk(ux - p.usb_slot_w / 2, ux + p.usb_slot_w / 2, L.y_front - 1, L.y_front + w + 1,
-                        uz - p.usb_slot_h / 2, uz + p.usb_slot_h / 2)
-    port = (Pos(p.power_port_x, L.y_back - w / 2, p.power_port_z) * Rotation(90, 0, 0)
-            * extrude(Ellipse(7.5, 4), amount=(w + 2) / 2, both=True))
-    return shell - port
+    if p.usb_slot_on:
+        ux = (L.board_x0 + L.board_x1) / 2
+        uz = L.pcb_z1 + p.usb_z
+        shell = shell - blk(ux - p.usb_slot_w / 2, ux + p.usb_slot_w / 2, L.y_front - 1, L.y_front + w + 1,
+                            uz - p.usb_slot_h / 2, uz + p.usb_slot_h / 2)
+    if p.power_port_on:
+        port = (Pos(p.power_port_x, L.y_back - w / 2, p.power_port_z) * Rotation(90, 0, 0)
+                * extrude(Ellipse(7.5, 4), amount=(w + 2) / 2, both=True))
+        shell = shell - port
+    return shell
 
 
 def make_tray(p, L):
@@ -223,6 +256,96 @@ def make_sensor_plate(p, L):
     return plate
 
 
+# ------------------------------------------------------------------ lit logo
+def stroke(x0, z0, x1, z1, w, ya, yb):
+    """Round-ended bar from (x0, z0) to (x1, z1) in the front view, spanning y = ya..yb."""
+    ln = math.hypot(x1 - x0, z1 - z0)
+    d = yb - ya
+    s = Box(max(ln, 0.001), d, w)
+    for sx in (-1, 1):
+        s = s + Pos(sx * ln / 2, 0, 0) * Rotation(90, 0, 0) * Cylinder(w / 2, d)
+    s = Rotation(0, -math.degrees(math.atan2(z1 - z0, x1 - x0)), 0) * s
+    return Pos((x0 + x1) / 2, (ya + yb) / 2, (z0 + z1) / 2) * s
+
+
+# block letters as centre lines in a unit cell, no font needed (x right, z up)
+GLYPHS = {
+    "K": [[(0, 0), (0, 1)], [(0.05, 0.45), (1, 1)], [(0.35, 0.65), (1, 0)]],
+    "A": [[(0, 0), (0.5, 1), (1, 0)], [(0.2, 0.35), (0.8, 0.35)]],
+    "N": [[(0, 0), (0, 1), (1, 0), (1, 1)]],
+    "G": [[(1, 0.75), (0.7, 1), (0.3, 1), (0, 0.8), (0, 0.2), (0.3, 0), (0.7, 0), (1, 0.2), (1, 0.45), (0.55, 0.45)]],
+    "L": [[(0, 1), (0, 0), (1, 0)]],
+    "I": [[(0.5, 0), (0.5, 1)]],
+    "F": [[(0, 0), (0, 1), (1, 1)], [(0, 0.55), (0.8, 0.55)]],
+    "E": [[(1, 0), (0, 0), (0, 1), (1, 1)], [(0, 0.5), (0.8, 0.5)]],
+}
+MARK_OUTLINE = [(14, 6), (84, 6), (114, 36), (114, 106), (106, 114), (14, 114), (6, 106), (6, 14)]
+MARK_K = [[(37, 33), (37, 87)], [(43, 63), (80, 33)], [(45, 62), (70, 80), (70, 94), (91, 94)]]
+
+
+def logo_engraving(p):
+    """Engraving cutter for the KangaLife lockup (mark and wordmark), in the logo plate's local
+    frame: x right, z up, y = 0 at the plate back face, front face at y = -plate_t. Returns
+    (solid, width_mm). Mark follows src/Logo.tsx in the reveal project."""
+    t, e = p.logo_plate_t, p.logo_etch
+    ya, yb = -t - 0.5, -t + e
+    mark_h, gap, letter_h, letter_w, w, lgap, wo = 16.0, 3.5, 6.4, 4.6, 1.2, 1.5, 1.0
+    sc = mark_h / 120.0
+    cells = [(c, 1.2 if c == "I" else letter_w) for c in "KANGALIFE"]
+    word_w = sum(cw for _, cw in cells) + lgap * (len(cells) - 1)
+    total = mark_h + gap + word_w
+    x0 = -total / 2
+    sols = []
+    mp = lambda u, v: (x0 + u * sc, (60 - v) * sc)
+    pts = MARK_OUTLINE + MARK_OUTLINE[:1]
+    for a, b2 in zip(pts[:-1], pts[1:]):
+        (xa, za), (xb, zb) = mp(*a), mp(*b2)
+        sols.append(stroke(xa, za, xb, zb, wo, ya, yb))
+    for line in MARK_K:
+        for a, b2 in zip(line[:-1], line[1:]):
+            (xa, za), (xb, zb) = mp(*a), mp(*b2)
+            sols.append(stroke(xa, za, xb, zb, 12 * sc, ya, yb))
+    cx, cz = mp(90, 27)
+    sols.append(Pos(cx, (ya + yb) / 2, cz) * Rotation(90, 0, 0) * Cylinder(7.5 * sc, yb - ya))
+    x = x0 + mark_h + gap
+    for ch, cw in cells:
+        for line in GLYPHS[ch]:
+            pts = [(x + w / 2 + u * (cw - w), -letter_h / 2 + w / 2 + v * (letter_h - w)) for u, v in line]
+            for a, b2 in zip(pts[:-1], pts[1:]):
+                sols.append(stroke(a[0], a[1], b2[0], b2[1], w, ya, yb))
+        x += cw + lgap
+    cutter = sols[0]
+    for s in sols[1:]:
+        cutter = cutter + s
+    return cutter, total
+
+
+def make_logo_plate(p, L):
+    """Front plate with the engraved logo. Local frame as logo_engraving. Prints front face up."""
+    plate = blk(-p.logo_plate_w / 2, p.logo_plate_w / 2, -p.logo_plate_t, 0, -p.logo_plate_h / 2, p.logo_plate_h / 2)
+    cutter, _ = logo_engraving(p)
+    return plate - cutter
+
+
+def logo_origin(p, L):
+    """World position of the logo plate's local origin (back face centre)."""
+    return Pos(0, L.y_front + p.logo_plate_t, L.bin_z0 + p.logo_z)
+
+
+def logo_cuts(p, L):
+    """Material removed from the bin body: plate rebate, LED bay, three LED seats."""
+    zc, t = L.bin_z0 + p.logo_z, p.logo_plate_t
+    c = p.logo_fit
+    w2, h2 = p.logo_plate_w / 2 + c, p.logo_plate_h / 2 + c
+    cut = blk(-w2, w2, L.y_front - 1, L.y_front + t, zc - h2, zc + h2)
+    yb0 = L.y_front + t - 0.01
+    yb1 = L.y_front + t + p.logo_bay_d
+    cut = cut + blk(-p.logo_bay_w / 2, p.logo_bay_w / 2, yb0, yb1, zc - p.logo_bay_h / 2, zc + p.logo_bay_h / 2)
+    for i in (-1, 0, 1):
+        cut = cut + cyly((p.logo_led_d + 0.4) / 2, yb1 - 0.01, yb1 + p.logo_led_seat, i * p.logo_led_pitch, zc)
+    return cut
+
+
 # ------------------------------------------------------------------ export
 def to_bed(part, rot=(0, 0, 0)):
     part = Rotation(*rot) * part
@@ -232,7 +355,7 @@ def to_bed(part, rot=(0, 0, 0)):
 
 def all_parts(p, L):
     """name -> (shape in assembled coordinates, print rotation)"""
-    return {
+    parts = {
         "plinth": (make_plinth(p, L), (180, 0, 0)),     # top plate on the bed, open bottom up
         "base_tray": (make_tray(p, L), (0, 0, 0)),
         "dustbin_body": (make_body(p, L), (0, 0, 0)),
@@ -241,6 +364,9 @@ def all_parts(p, L):
         "hinge_pin": (make_pin(p, L), (0, 90, 0)),
         "sensor_plate": (Pos(0, L.y_front + p.pod_plate_t, L.pod_zc) * make_sensor_plate(p, L), (90, 0, 0)),
     }
+    if p.logo_on:
+        parts["logo_plate"] = (logo_origin(p, L) * make_logo_plate(p, L), (-90, 0, 0))   # engraved face up
+    return parts
 
 
 def main(out_dir=None):

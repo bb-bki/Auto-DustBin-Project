@@ -7,12 +7,13 @@ Built by `src/build_parts.py`, checked by `src/check_assembly.py`. Every number 
 ## Parts
 | Part | Size (mm) | Print pose | Notes |
 |---|---|---|---|
-| `plinth` | 86 x 126.8 x 32 (35 assembled) | Upside down, top plate on the bed | Hollow shell, open at the bottom. USB-C slot and power port. |
+| `plinth` | 86 x 126.8 x 32 (35 assembled) | Upside down, top plate on the bed | Hollow shell, open at the bottom. Closed on all sides (USB-C slot and power port removed). |
 | `base_tray` | 86 x 126.8 x 30 | Flat | Plate, 4 board standoffs, servo wall. Everything electronic mounts to it. |
-| `dustbin_body` | 86 x 126.8 x 126 | Upright | One flush outer block with a 72 x 92 x 116 mm cavity, sensor pod, conduit, rod channel, hinge knuckle, lid stop faces. |
-| `lid` | 86 x 132.8 x 8 | Plate down, lip and knuckles up | Flush with the body. Two side knuckles and two stop lugs behind the hinge. |
+| `dustbin_body` | 86 x 126.8 x 126 | Upright | One flush outer block with a 72 x 92 x 116 mm cavity, sensor pod, conduit, rod channel, two hinge knuckles, lid stop faces, logo rebate and LED bay. |
+| `lid` | 86 x 132.8 x 8 | Plate down, lip and knuckles up | Flush with the body. Four knuckles (two per hinge) and two stop lugs behind the hinge. |
 | `push_rod` | 26 x 150 x 3 | Lying flat | 3 mm rod, 141.5 mm long, slotted foot. |
-| `hinge_pin` | 3 x 34 | Lying flat | Or cut 34 mm of 3 mm filament or rod. |
+| `hinge_pin` | 3 x 24, print two | Lying flat | Or cut two 24 mm lengths of 3 mm filament or rod. |
+| `logo_plate` | 76 x 24 x 2 | Engraved face up | White or natural PLA so the logo glows. Glue into the rebate. |
 | `sensor_plate` | 50.2 x 36.2 x 2 | Flat | Front plate: two 16.4 mm sensor holes and two 6 mm LED holes. |
 
 ## Demo model
@@ -51,7 +52,7 @@ The pod is recessed into the front wall, with a 2 mm rebate so the front plate s
 | Crank radius and stroke | 16 mm | The foot must stay under the plinth ceiling. Clearance at full stroke is 0.5 mm (foot top 29.5 mm vs ceiling 30 mm). |
 | Rod | 3 mm dia, 3.4 mm channel | Printable and stiff, guided along its whole length. |
 | Push point | 7.2 mm in front of the hinge | Close to the hinge so a 16 mm stroke opens the lid a long way. |
-| Hinge | 3 knuckles (lid, body, lid), 6 mm barrels, 3 mm pin, 0.4 mm clearance | Barrels equal the lid thickness so they stay flush. Mounted at the rear so it hides behind the lid edge. |
+| Hinge | Two hinges at x = +/-29 mm, each 3 knuckles (lid, body, lid), 6 mm barrels, 3 mm pin, 0.4 mm clearance | Barrels equal the lid thickness so they stay flush. Mounted at the rear so it hides behind the lid edge. |
 | Lid | 86 x 132.8 x 6 mm plate plus 2 mm lip, 0.3 mm gap | Flush with the body. Lip locates it on the cavity. |
 | Lid stop | 88 degrees, face to face | Rod reach is 86 degrees at servo 90, so the stop is a safety limit, not a working limit. |
 | Bin to plinth | 4 M3 screws from inside the bin floor | Simple and strong. |
@@ -89,3 +90,7 @@ Lid is about 77 cm3, about 95 g solid PLA. Holding it needs about 7.9 N at the 7
 - Terminal mapping on the board (blank table in `BOARD.md`).
 - Power supply and how the 5 V cable is dressed.
 - Firmware angle change.
+
+
+## Revision 3 summary
+Second hinge so the lid cannot sway, lead-in chamfer on the lid lip, USB-C slot and rear cable port removed (flags in `params.py`), and a lit KangaLife logo with a bay for three 5 mm LEDs. See rows 32 to 37 in `CHANGES.md`. All interference checks pass (exit code 0), including the new logo and hinge checks.

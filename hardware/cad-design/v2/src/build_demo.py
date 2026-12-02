@@ -12,7 +12,8 @@ import trimesh
 from build123d import Pos, Rotation, Axis, export_stl
 from params import Params
 from build_parts import (layout, blk, cylx, cyly, cylz, make_body, make_lid, make_pin,
-                         make_plinth, make_tray, make_rod, make_sensor_plate)
+                         make_plinth, make_tray, make_rod, make_sensor_plate, make_pins,
+                         make_logo_plate, logo_origin)
 
 p = Params.tidy()
 L = layout(p)
@@ -21,10 +22,10 @@ b, s, se = p.board, p.servo, p.sensor
 COL = {  # RGBA
     "body": (170, 185, 200, 255), "lid": (240, 150, 60, 255), "plinth": (110, 190, 130, 255),
     "tray": (190, 140, 200, 255), "rod": (230, 80, 80, 255), "hinge_pin": (60, 60, 60, 255),
-    "sensor_plate": (120, 170, 220, 255),
+    "sensor_plate": (120, 170, 220, 255), "logo_plate": (255, 255, 255, 255),
     "pcb": (30, 140, 60, 255), "terminal": (40, 90, 200, 255), "esp": (20, 50, 140, 255),
     "usb": (190, 190, 190, 255), "servo": (40, 60, 150, 255), "horn": (240, 240, 240, 255),
-    "hcsr04_pcb": (30, 70, 160, 255), "can": (200, 200, 200, 255), "led": (255, 230, 60, 255),
+    "hcsr04_pcb": (30, 70, 160, 255), "can": (200, 200, 200, 255), "led": (255, 230, 60, 255), "logo_leds": (255, 230, 60, 255),
 }
 
 
@@ -66,6 +67,13 @@ def electronics(phi):
     # two LEDs above the sensor, domes flush with the front face, legs back into the pod
     out["led"] = cyly(p.led_d / 2 - 0.2, L.y_front, L.y_front + p.pod_plate_t + 5, -p.led_pitch / 2, L.pod_zc + L.led_dz) \
         + cyly(p.led_d / 2 - 0.2, L.y_front, L.y_front + p.pod_plate_t + 5, p.led_pitch / 2, L.pod_zc + L.led_dz)
+    if p.logo_on:
+        zc, yb1 = L.bin_z0 + p.logo_z, L.y_front + p.logo_plate_t + p.logo_bay_d
+        led = None
+        for i in (-1, 0, 1):
+            c = cyly(p.logo_led_d / 2, yb1 - 7.7 + p.logo_led_seat, yb1 + p.logo_led_seat, i * p.logo_led_pitch, zc)
+            led = c if led is None else led + c
+        out["logo_leds"] = led
     return out
 
 
@@ -77,9 +85,11 @@ def scene(opened: bool, cutaway: bool) -> dict:
     z = L.z_pin0 + s.horn_arm * math.sin(math.radians(phi))
     parts = {
         "body": make_body(p, L), "lid": lid, "plinth": make_plinth(p, L), "tray": make_tray(p, L),
-        "rod": Pos(0, L.rod_y, z) * make_rod(p, L), "hinge_pin": make_pin(p, L),
+        "rod": Pos(0, L.rod_y, z) * make_rod(p, L), "hinge_pin": make_pins(p, L),
         "sensor_plate": Pos(0, L.y_front + p.pod_plate_t, L.pod_zc) * make_sensor_plate(p, L),
     }
+    if p.logo_on:
+        parts["logo_plate"] = logo_origin(p, L) * make_logo_plate(p, L)
     if cutaway:   # slice the right half off the shells so the mechanism shows
         cut = blk(1.6, 200, -300, 300, -10, 400)
         for k in ("body", "plinth", "tray"):

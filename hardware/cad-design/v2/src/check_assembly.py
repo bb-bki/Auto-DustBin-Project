@@ -5,14 +5,17 @@ import sys
 from build123d import Pos, Axis
 from params import Params
 from build_parts import (layout, blk, cylz, make_body, make_lid, make_pin, make_plinth,
-                         make_tray, make_rod, make_sensor_plate)
+                         make_tray, make_rod, make_sensor_plate, make_pins,
+                         make_logo_plate, logo_origin, logo_cuts, hinge_xs)
 
 p = Params.tidy()
 L = layout(p)
 b, s = p.board, p.servo
 
-body, lid, pin = make_body(p, L), make_lid(p, L), make_pin(p, L)
+body, lid, pin = make_body(p, L), make_lid(p, L), make_pins(p, L)
 plinth, tray = make_plinth(p, L), make_tray(p, L)
+logo = logo_origin(p, L) * make_logo_plate(p, L)
+cavity = blk(-p.inner_w / 2, p.inner_w / 2, -p.inner_d / 2, p.inner_d / 2, L.bin_z0 + p.floor_t, L.rim_z)
 plate = Pos(0, L.y_front + p.pod_plate_t, L.pod_zc) * make_sensor_plate(p, L)
 
 
@@ -21,6 +24,10 @@ def rod_at(phi_deg):
     return Pos(0, L.rod_y, z) * make_rod(p, L)
 
 
+# lid sway: how far the closed lid can slide along the hinge axis before a knuckle face touches
+g = p.hinge.clearance
+print(f"hinges at x = {', '.join(f'{x:+.0f}' for x in hinge_xs(p))} mm, "
+      f"{2 * (p.hinge.body_half + g + p.hinge.lid_len):.1f} mm wide each, axial play {2 * g:.1f} mm per hinge")
 axis_open = lambda a: lid.rotate(Axis((0, L.hinge_y, L.hinge_z), (1, 0, 0)), -a)
 
 
@@ -63,6 +70,9 @@ checks += [
     ("lid (closed) vs body", vol(lid, body)),
     ("hinge pin vs lid+body (pin sits in holes)", vol(pin, lid) + vol(pin, body)),
     ("sensor front plate vs body (fits its rebate)", vol(plate, body)),
+    ("logo plate vs body (fits its rebate)", vol(logo, body)),
+    ("logo bay vs bin cavity (no break-through)", vol(logo_cuts(p, L), cavity)),
+    ("logo bay vs sensor pod front plate", vol(logo_cuts(p, L), plate)),
     ("body vs plinth", vol(body, plinth)),
     ("tray vs plinth", vol(tray, plinth)),
 ]
@@ -72,6 +82,7 @@ for a in (10, 20, 30, 45, 60, 70, 80, 85, p.lid_max_angle - 0.5, p.lid_max_angle
 # positive controls: these MUST overlap, proving the intersection test works
 controls = [
     ("control: board underside envelope vs standoffs", vol(board_under, tray)),
+    ("control: logo bay overlaps the plate rebate", vol(logo_cuts(p, L), logo)),
     ("control: rod fully up vs closed lid", vol(rod_at(90), lid)),
     (f"control: lid forced to {p.lid_max_angle + 3:.0f} deg hits the hard stop", vol(axis_open(p.lid_max_angle + 3), body)),
     (f"control: lid forced to {p.lid_max_angle + 8:.0f} deg hits the hard stop", vol(axis_open(p.lid_max_angle + 8), body)),

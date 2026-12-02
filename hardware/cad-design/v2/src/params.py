@@ -65,6 +65,11 @@ class Hinge:
     barrel_d: float = 6.0   # equals lid thickness so barrels stay flush with the plate
     clearance: float = 0.4
     open_angle_deg: float = 78.0   # reach measured by check_step2.py; servo 0..90 deg per Research.md
+    # two hinges, one each side of the push rod, so the lid cannot sway or twist
+    x_pos: float = 29.0       # centre of each hinge, left and right of the lid centre line
+    body_half: float = 4.0    # half width of the knuckle fixed to the bin (8 mm wide)
+    lid_len: float = 7.0      # width of each lid knuckle either side of it
+    pin_over: float = 0.6     # pin sticks out past the outer knuckle (glue or friction end)
 
 
 # ---------------------------------------------------------------- main params
@@ -125,6 +130,8 @@ class Params:
     partition_t: float = 3.0      # wall that holds the servo tabs
     m3_clear: float = 3.4
     m3_pilot: float = 2.5
+    usb_slot_on: bool = False     # front USB-C slot in the plinth (removed in the lit logo revision)
+    power_port_on: bool = False   # rear cable port in the plinth (removed in the lit logo revision)
     usb_z: float = 11.0           # (est) USB-C centre above the PCB top
     usb_slot_w: float = 11.0
     usb_slot_h: float = 5.5
@@ -152,6 +159,21 @@ class Params:
     led_zone: float = 11.0        # pod height above the sensor board for the two LEDs
     cable_ch_w: float = 12.0      # conduit shared by sensor and LED wires
     cable_ch_d: float = 5.0
+
+    # --- lit KangaLife logo: a thin engraved window on the bin front with an LED bay behind it
+    logo_on: bool = True
+    logo_z: float = 38.0          # logo centre height above the bin base
+    logo_plate_w: float = 76.0
+    logo_plate_h: float = 24.0
+    logo_plate_t: float = 2.0
+    logo_etch: float = 1.2        # engraving depth, leaves plate_t - etch of translucent skin
+    logo_fit: float = 0.1         # clearance per side between plate and rebate
+    logo_bay_w: float = 70.0      # LED bay behind the plate
+    logo_bay_h: float = 18.0
+    logo_bay_d: float = 9.0
+    logo_led_d: float = 5.0       # three 5 mm LEDs
+    logo_led_pitch: float = 24.0
+    logo_led_seat: float = 2.0    # seat depth in the back of the bay
 
     board: Board = field(default_factory=Board)
     servo: Servo = field(default_factory=Servo)
