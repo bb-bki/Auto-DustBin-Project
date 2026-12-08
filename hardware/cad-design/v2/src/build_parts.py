@@ -114,7 +114,8 @@ def make_body(p, L):
     # conduit from the pod straight down (shared by sensor and LED wires)
     body = body - blk(-p.cable_ch_w / 2, p.cable_ch_w / 2, L.cable_y0, L.cable_y1, z0 - 1, L.pod_z0 + 1)
     # rod channel through the rear column
-    body = body - cylz((p.rod_d + p.rod_clear) / 2, z0 - 1, z1 + 1, 0, L.rod_y)
+    rc = (p.rod_d + p.rod_clear) / 2
+    body = body - blk(-rc, rc, L.rod_y - rc, L.rod_y + rc, z0 - 1, z1 + 1)
     # two hinges: a knuckle on each side, fused to the rear column top
     hy, hz, br = L.hinge_y, L.hinge_z, p.hinge.barrel_d / 2
     bh = p.hinge.body_half
@@ -195,7 +196,8 @@ def make_plinth(p, L):
     for sx in (-1, 1):
         for sy in (-1, 1):
             shell = shell - cylz(p.m3_pilot / 2, L.plinth_h - 4, L.plinth_h + 1, sx * 30, sy * 40)
-    shell = shell - cylz((p.rod_d + p.rod_clear) / 2, L.ceil_z - 1, L.plinth_h + 1, 0, L.rod_y)
+    rc = (p.rod_d + p.rod_clear) / 2
+    shell = shell - blk(-rc, rc, L.rod_y - rc, L.rod_y + rc, L.ceil_z - 1, L.plinth_h + 1)
     shell = shell - blk(-p.cable_ch_w / 2, p.cable_ch_w / 2, L.cable_y0, L.cable_y1, L.ceil_z - 1, L.plinth_h + 1)
     if p.usb_slot_on:
         ux = (L.board_x0 + L.board_x1) / 2
@@ -239,7 +241,8 @@ def make_rod(p, L):
     arm = p.servo.horn_arm
     foot = blk(-13, 13, -p.foot_t / 2, p.foot_t / 2, -5, L.foot_top)
     foot = foot - blk(-(arm / 2 + 1.2), arm / 2 + 1.2, -2, 2, -1.2, 1.2)
-    return foot + cylz(p.rod_d / 2, L.foot_top - 0.5, L.foot_top + L.rod_len, 0, 0)
+    h = p.rod_d / 2   # square shaft, flush with both faces of the foot
+    return foot + blk(-h, h, -h, h, L.foot_top - 0.5, L.foot_top + L.rod_len)
 
 
 def make_sensor_plate(p, L):
@@ -360,7 +363,7 @@ def all_parts(p, L):
         "base_tray": (make_tray(p, L), (0, 0, 0)),
         "dustbin_body": (make_body(p, L), (0, 0, 0)),
         "lid": (make_lid(p, L), (180, 0, 0)),           # plate on the bed, lip and knuckles up
-        "push_rod": (make_rod(p, L), (-90, 0, 0)),      # printed lying down
+        "push_rod": (make_rod(p, L), (-90, 0, 0)),      # square section, lies flat on the bed
         "hinge_pin": (make_pin(p, L), (0, 90, 0)),
         "sensor_plate": (Pos(0, L.y_front + p.pod_plate_t, L.pod_zc) * make_sensor_plate(p, L), (90, 0, 0)),
     }

@@ -11,7 +11,7 @@ Built by `src/build_parts.py`, checked by `src/check_assembly.py`. Every number 
 | `base_tray` | 86 x 126.8 x 30 | Flat | Plate, 4 board standoffs, servo wall. Everything electronic mounts to it. |
 | `dustbin_body` | 86 x 126.8 x 126 | Upright | One flush outer block with a 72 x 92 x 116 mm cavity, sensor pod, conduit, rod channel, two hinge knuckles, lid stop faces, logo rebate and LED bay. |
 | `lid` | 86 x 132.8 x 8 | Plate down, lip and knuckles up | Flush with the body. Four knuckles (two per hinge) and two stop lugs behind the hinge. |
-| `push_rod` | 26 x 150 x 3 | Lying flat | 3 mm rod, 141.5 mm long, slotted foot. |
+| `push_rod` | 26 x 150 x 3 | Lying flat | square 3 x 3 mm rod, 141.5 mm long, slotted foot. |
 | `hinge_pin` | 3 x 24, print two | Lying flat | Or cut two 24 mm lengths of 3 mm filament or rod. |
 | `logo_plate` | 76 x 24 x 2 | Engraved face up | White or natural PLA so the logo glows. Glue into the rebate. |
 | `sensor_plate` | 50.2 x 36.2 x 2 | Flat | Front plate: two 16.4 mm sensor holes and two 6 mm LED holes. |
@@ -22,7 +22,7 @@ Built by `src/build_parts.py`, checked by `src/check_assembly.py`. Every number 
 ## How it works
 1. The HC-SR04 sees a hand at the front. The controller (on the tray, in the plinth) turns the SG90 from 0 to 90 degrees.
 2. The servo lies on its side, shaft pointing back. A horn with a 16 mm crank pin drives a horizontal slot in the foot of the rod (crank and slider). The rod only moves up and down, so the pin slides sideways in the slot while lifting the foot 16 mm.
-3. The rod runs up a 3.4 mm channel in the rear wall and its top touches the underside of the lid 7.2 mm in front of the hinge axis.
+3. The rod runs up a 3.4 mm square channel in the rear wall and its top touches the underside of the lid 7.2 mm in front of the hinge axis.
 4. The lid hinges about its back edge. When the servo returns to 0 the rod drops and the lid closes under its own weight.
 5. Hard stop: at 88 degrees the flat face of each lid lug lands on a matching face in the body. The servo cannot push the lid further, and neither can a hand.
 
@@ -84,7 +84,7 @@ Lid is about 77 cm3, about 95 g solid PLA. Holding it needs about 7.9 N at the 7
 - Jumper lead reach (11 mm left, 17 mm right) and board position.
 - HC-SR04 transducer height 12 mm, 4 mm wire space in the pod, LED height and 6 mm LED size (5 mm LEDs with bezels also fit).
 - 0.4 mm clearances (rod channel, hinge, slot) suit a typical FDM printer. Adjust in `params.py`.
-- A thin 3 mm rod prints best lying down. If it flexes, use 3 mm steel or carbon rod and print the foot only.
+- A thin square 3 x 3 mm rod prints best lying down. If it flexes, use 3 mm steel or carbon rod and print the foot only.
 
 ## Not done yet
 - Terminal mapping on the board (blank table in `BOARD.md`).

@@ -81,18 +81,19 @@ s.addNotes('Four features. Every structural part is 3D printed. The firmware ope
 
 // 3 Printed parts
 s = pres.addSlide(); bg(s);
-brand(s); title(s, '02 / 3D PRINTED PARTS', 'Seven printed parts, six bought ones');
+brand(s); title(s, '02 / 3D PRINTED PARTS', 'Eight printed parts, six bought ones');
 const printed = [
 	['Bin body', 'Holds the waste, carries the rod channel and hinge seat'],
 	['Lid', '6 mm plate with a 2 mm locating lip and an 88 degree stop'],
 	['Plinth', 'Hides every electronic part inside the shared outline'],
 	['Tray', 'Carries the board stack and slides out for service'],
-	['Push rod', '3 mm rod, 141.5 mm long, runs in a 3.4 mm channel'],
-	['Hinge pin', '3 mm pin on the rear edge of the body'],
+	['Push rod', 'Square 3 mm rod, 141.5 mm long, prints flat'],
+	['Hinge pin', 'Two 3 mm pins, one in each of the two rear hinges'],
 	['Sensor plate', '2 mm front plate with the HC-SR04 and two LED holes'],
+	['Logo plate', 'Engraved KangaLife logo that glows over three LEDs'],
 ];
 printed.forEach(([h, b], i) => {
-	const y = 1.95 + i * 0.7;
+	const y = 1.95 + i * 0.62;
 	s.addText(String(i + 1).padStart(2, '0'), {x: 0.7, y, w: 0.6, h: 0.5, fontFace: MONO, fontSize: 16, bold: true, color: CYAN, margin: 0, isTextBox: true});
 	s.addText(h, {x: 1.35, y, w: 2.1, h: 0.5, fontFace: HEAD, fontSize: 17, bold: true, color: TEXT, margin: 0, valign: 'top', isTextBox: true});
 	s.addText(b, {x: 3.45, y, w: 3.6, h: 0.6, fontFace: HEAD, fontSize: 13, color: DIM, margin: 0, valign: 'top', isTextBox: true});
@@ -102,7 +103,7 @@ s.addShape(pres.ShapeType.roundRect, {x: 7.5, y: 5.1, w: 5.13, h: 1.55, fill: {c
 s.addText('BOUGHT, NOT PRINTED', {x: 7.75, y: 5.2, w: 4.6, h: 0.3, fontFace: MONO, fontSize: 11, color: CYAN, charSpacing: 3, margin: 0, isTextBox: true});
 s.addText('ESP32-C3 controller, HC-SR04 sensor, SG90 servo, level shifter, screw terminals and a USB connector.', {x: 7.75, y: 5.55, w: 4.6, h: 1.0, fontFace: HEAD, fontSize: 14, color: TEXT, margin: 0, valign: 'top', isTextBox: true});
 footer(s, '03');
-s.addNotes('Every structural part comes off a 3D printer. Only the electronics and the servo are bought. Part list comes from build_parts.py: body, lid, hinge pin, plinth, tray, rod and sensor plate.');
+s.addNotes('Every structural part comes off a 3D printer. Only the electronics and the servo are bought. Part list comes from build_parts.py: body, lid, hinge pin (print two), plinth, tray, rod, sensor plate and logo plate.');
 
 // 4 v1 versus v2
 s = pres.addSlide(); bg(s);
@@ -111,12 +112,12 @@ const th = (t) => ({text: t, options: {bold: true, color: CYAN, fontFace: MONO, 
 const rowsCmp = [
 	['Source', 'STL meshes only, not editable', 'Python script (build123d), one named value per dimension'],
 	['Walls', '4 mm (X), 5 mm (Y), floor 4.5 mm, sharp corners', '4 mm all round, 4 mm floor, 3 mm rounded corners'],
-	['Lid', 'Flat 90 x 102 x 6 mm slab that just sat on top', 'Flush plate, 2 mm locating lip, rear pin hinge, 88 degree hard stop'],
+	['Lid', 'Flat 90 x 102 x 6 mm slab that just sat on top', 'Flush plate, 2 mm locating lip, two rear pin hinges, 88 degree hard stop'],
 	['Electronics', 'Separate box beside the bin', 'Hidden in a base plinth on a removable tray (four screws)'],
 	['Sensor and LEDs', 'Side window and two 6 mm holes in the bin wall', 'HC-SR04 in a front pod, two LEDs above it, one 12 x 5 mm conduit'],
-	['Lid drive', 'None', 'SG90 crank, 3 mm push rod, 16 mm stroke'],
+	['Lid drive', 'None', 'SG90 crank, square 3 mm push rod, 16 mm stroke'],
 	['Outline', 'Lid overhangs the bin, box sits alongside', 'Everything flush on one 86 x 126.8 mm outline'],
-	['Print files', 'STL meshes', 'Seven STLs, each in its print pose'],
+	['Print files', 'STL meshes', 'Eight STLs, each in its print pose'],
 ];
 const cell = (t, i, c) => ({text: t, options: {color: c === 1 ? DIM : TEXT, bold: c === 0, fontFace: HEAD, fontSize: 12.5, fill: {color: i % 2 ? '0A1117' : '070C11'}, valign: 'middle'}});
 s.addTable([[th('AREA'), th('V1'), th('V2')], ...rowsCmp.map((r, i) => r.map((t, c) => cell(t, i, c)))], {
@@ -127,24 +128,26 @@ s.addNotes('Walk down the rows. v1 was a set of meshes: a bin, a flat lid slab a
 
 // 5 Why we changed it
 s = pres.addSlide(); bg(s);
-brand(s); title(s, '04 / WHY WE CHANGED IT', 'Four problems, four fixes');
+brand(s); title(s, '04 / PROBLEMS SOLVED', 'Six problems, six fixes');
 const why = [
 	['Editable', 'A mesh. Changing a servo or board size meant remodelling.', 'A script. Change one value and rebuild every part.'],
-	['Hidden electronics', 'Sensor and LED holes cut into the bin wall, electronics box beside it.', 'Electronics sit in the base plinth, with the sensor in a front pod.'],
-	['Moves by itself', 'A lid that sat on top with nothing to open it.', 'A hinged lid lifted by a servo push rod, located by a 2 mm lip, stopped at 88 degrees.'],
-	['Easier to print', 'Sharp edges and a lid that overhangs the bin.', '3 mm rounded corners, a flush lid, and every part in its print pose.'],
+	['Hidden electronics', 'Sensor and LED holes in the bin wall, electronics box beside it.', 'Electronics sit in the base plinth, sensor in a front pod.'],
+	['Moves by itself', 'A lid that sat on top with nothing to open it.', 'A hinged lid lifted by a servo push rod, stopped at 88 degrees.'],
+	['No side to side sway', 'One narrow hinge let the lid rock and swing sideways.', 'Two hinges 58 mm apart, plus a lead-in chamfer on the lid lip.'],
+	['Rod prints flat', 'A round rod printed standing up wobbled and was hard to print.', 'A square 3 x 3 mm rod and foot that lie flat on the bed.'],
+	['Easier to print', 'Sharp edges and a lid that overhangs the bin.', '3 mm rounded corners, a flush lid, every part in its print pose.'],
 ];
 why.forEach(([h, a, b], i) => {
-	const x = 0.7 + (i % 2) * 6.05, y = 1.95 + Math.floor(i / 2) * 2.5;
-	s.addShape(pres.ShapeType.roundRect, {x, y, w: 5.85, h: 2.3, fill: {color: PANEL}, line: {color: '1B2A35', width: 1}, rectRadius: 0.12, objectName: `Change ${i + 1}`});
-	s.addText(h, {x: x + 0.35, y: y + 0.2, w: 5.2, h: 0.45, fontFace: HEAD, fontSize: 20, bold: true, color: TEXT, margin: 0, isTextBox: true});
-	s.addText('V1', {x: x + 0.35, y: y + 0.8, w: 0.6, h: 0.3, fontFace: MONO, fontSize: 12, bold: true, color: 'FF8A3D', margin: 0, isTextBox: true});
-	s.addText(a, {x: x + 1.0, y: y + 0.78, w: 4.6, h: 0.65, fontFace: HEAD, fontSize: 13, color: DIM, margin: 0, valign: 'top', isTextBox: true});
-	s.addText('V2', {x: x + 0.35, y: y + 1.5, w: 0.6, h: 0.3, fontFace: MONO, fontSize: 12, bold: true, color: CYAN, margin: 0, isTextBox: true});
-	s.addText(b, {x: x + 1.0, y: y + 1.48, w: 4.6, h: 0.7, fontFace: HEAD, fontSize: 13, color: TEXT, margin: 0, valign: 'top', isTextBox: true});
+	const x = 0.7 + (i % 3) * 4.05, y = 1.9 + Math.floor(i / 3) * 2.55;
+	s.addShape(pres.ShapeType.roundRect, {x, y, w: 3.85, h: 2.4, fill: {color: PANEL}, line: {color: '1B2A35', width: 1}, rectRadius: 0.12, objectName: `Problem ${i + 1}`});
+	s.addText(h, {x: x + 0.3, y: y + 0.18, w: 3.3, h: 0.4, fontFace: HEAD, fontSize: 17, bold: true, color: TEXT, margin: 0, isTextBox: true});
+	s.addText('WAS', {x: x + 0.3, y: y + 0.72, w: 0.55, h: 0.25, fontFace: MONO, fontSize: 10, bold: true, color: 'FF8A3D', margin: 0, isTextBox: true});
+	s.addText(a, {x: x + 0.95, y: y + 0.7, w: 2.7, h: 0.65, fontFace: HEAD, fontSize: 11.5, color: DIM, margin: 0, valign: 'top', isTextBox: true});
+	s.addText('NOW', {x: x + 0.3, y: y + 1.5, w: 0.55, h: 0.25, fontFace: MONO, fontSize: 10, bold: true, color: CYAN, margin: 0, isTextBox: true});
+	s.addText(b, {x: x + 0.95, y: y + 1.48, w: 2.7, h: 0.8, fontFace: HEAD, fontSize: 11.5, color: TEXT, margin: 0, valign: 'top', isTextBox: true});
 });
 footer(s, '05');
-s.addNotes('Four reasons from the change log. Before changing anything we rebuilt v1 in code and it matched the mesh to within 0.05 mm at worst, so every difference here is a deliberate design change.');
+s.addNotes('Six problems and how each was solved. Editable: v1 was meshes, v2 is a script, proven against v1 to within 0.05 mm. Sway: the single central hinge let the lid rock, so there are now two hinges 58 mm apart. Rod: a round 3 mm rod printed standing up wobbled, so it is now square and prints lying flat with its foot on the same face.');
 
 // 6 Designed to print
 s = pres.addSlide(); bg(s);
