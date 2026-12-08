@@ -241,7 +241,7 @@ def make_rod(p, L):
     arm = p.servo.horn_arm
     foot = blk(-13, 13, -p.foot_t / 2, p.foot_t / 2, -5, L.foot_top)
     foot = foot - blk(-(arm / 2 + 1.2), arm / 2 + 1.2, -2, 2, -1.2, 1.2)
-    h = p.rod_d / 2   # square shaft, flush with both faces of the foot
+    h = p.rod_w / 2   # square shaft, flush with both faces of the foot
     return foot + blk(-h, h, -h, h, L.foot_top - 0.5, L.foot_top + L.rod_len)
 
 

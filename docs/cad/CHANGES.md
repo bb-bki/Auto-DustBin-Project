@@ -74,4 +74,7 @@ Full design, numbers and reasons are in `DESIGN.md`. Rows 14 to 23 were the firs
 ## Firmware note
 `firmware/final/src/main.cpp` previously opened the lid with `servo.write(104)`, which swings the crank pin outside the foot slot and goes past the 88 degree lid stop. It now writes 88, which is within the 90 degree crank range and just under the stop. The lid reaches about 85 degrees at full stroke.
 
+## Rod fit fix
+The 3.0 mm square rod was too tight in the 3.4 mm channels once printed. New `rod_w` = 2.6 mm sets the printed shaft and `foot_t` = 2.6 mm so they still share one flat face. The channels stay 3.4 mm (`rod_d` + `rod_clear`), giving 0.4 mm of slack per side. Assembly checks pass. Body, plinth and tray STLs were regenerated because the servo tab position follows `foot_t`.
+
 Open items: see "Assumptions to test fit" in `DESIGN.md`.
