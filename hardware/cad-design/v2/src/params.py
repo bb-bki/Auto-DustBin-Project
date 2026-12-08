@@ -139,9 +139,9 @@ class Params:
     power_port_z: float = 16.0
     # --- push rod and hinge
     rod_d: float = 3.0            # nominal square rod size, sets the 3.4 mm channel in the body and plinth
-    rod_w: float = 2.6            # actual printed rod side, scaled down from rod_d so it slides in the channel
+    rod_w: float = 2.2            # actual printed rod side, well under the 3.4 mm channel so it slides freely
     rod_clear: float = 0.4
-    foot_t: float = 2.6           # same as rod_w so the rod and foot share one flat face on the bed
+    foot_t: float = 2.6           # foot thickness, the shaft sits flush with one face so the rod prints flat
     rod_wall: float = 5.0         # cavity back face to rod axis
     rod_to_hinge: float = 7.2     # push point distance in front of the hinge axis
     lid_gap: float = 0.3
