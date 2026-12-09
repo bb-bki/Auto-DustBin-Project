@@ -45,10 +45,15 @@ constexpr unsigned long MOVE_MS = 600;    // Time allowed for the lid to finish 
 // closed end, which is the reference position.
 constexpr int STOP_US = 1500;             // Neutral pulse. If it creeps, trim the pot on the servo (see servo_test).
 constexpr bool DETACH_WHEN_IDLE = false;  // false: keep sending the neutral pulse so noise cannot spin it
-constexpr int OPEN_US = 1600;             // Slow turn one way
-constexpr int CLOSE_US = 1400;            // Slow turn the other way
-constexpr unsigned long OPEN_MS = 600;    // Run time to open the lid about 88 degrees
-constexpr unsigned long CLOSE_MS = 750;   // Run time to close it again
+constexpr int OPEN_US = 1400;             // Slow turn to open (direction reversed from 1600)
+constexpr int CLOSE_US = 1600;            // Slow turn to close
+unsigned long openMs = 400;               // Run time to open the lid about 88 degrees. Tune live, see below.
+constexpr unsigned long CLOSE_EXTRA_MS = 150; // Closing runs this much longer than opening
+
+// Tuning from the serial monitor (115200), no reflashing needed:
+//   o = open now, c = close now, + = open 25 ms longer, - = open 25 ms shorter, p = print timings
+// Start with the lid closed. Press o, and if it turns past 88 degrees press - a few times, close
+// with c, and repeat until it stops at 88. Then copy the final number into openMs above.
 #endif
 
 Adafruit_NeoPixel strip(1, 10, NEO_GRB + NEO_KHZ800); // 1 LED on GPIO10
@@ -82,7 +87,7 @@ void startMove(bool open) {
 #else
   if (!servo.attached()) servo.attach(SERV_PIN, 500, 2500);
   servo.writeMicroseconds(open ? OPEN_US : CLOSE_US);
-  moveEndMs = now + (open ? OPEN_MS : CLOSE_MS);
+  moveEndMs = now + (open ? openMs : openMs + CLOSE_EXTRA_MS);
 #endif
   lid = open ? LID_OPENING : LID_CLOSING;
   Serial.println(open ? "Lid opening" : "Lid closing");
@@ -112,6 +117,31 @@ int readDistanceCm() {
   unsigned long echo = pulseIn(ECHO_PIN, HIGH, ECHO_TIMEOUT_US);
   return echo / 58; // Converts the echo time to centimetres
 }
+
+#if SERVO_MODE == SERVO_CONTINUOUS
+// Serial commands for tuning the continuous servo timing.
+void handleSerialCommands() {
+  while (Serial.available() > 0) {
+    char c = (char)Serial.read();
+    bool moving = (lid == LID_OPENING || lid == LID_CLOSING);
+    if (c == 'o' && !moving) {
+      startMove(true);
+    } else if (c == 'c' && !moving) {
+      startMove(false);
+    } else if (c == '+') {
+      openMs += 25;
+    } else if (c == '-') {
+      if (openMs > 25) openMs -= 25;
+    } else if (c != 'p') {
+      continue;
+    }
+    Serial.print("openMs=");
+    Serial.print(openMs);
+    Serial.print(" closeMs=");
+    Serial.println(openMs + CLOSE_EXTRA_MS);
+  }
+}
+#endif
 
 void showLeds(bool sensorFault) {
   bool open = (lid == LID_OPEN || lid == LID_OPENING);
@@ -159,6 +189,9 @@ void loop() {
   static bool armed = true;            // False after closing until the sensor has seen nothing near for a moment
   static int lastDistance = 0;
   unsigned long now = millis();
+#if SERVO_MODE == SERVO_CONTINUOUS
+  handleSerialCommands();
+#endif
 
   // Finish a move when its time is up.
   if ((lid == LID_OPENING || lid == LID_CLOSING) && (long)(now - moveEndMs) >= 0) {
