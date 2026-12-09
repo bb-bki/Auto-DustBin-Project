@@ -52,7 +52,7 @@ void loop() {
     digitalWrite(GREE_PIN, LOW);
     Serial.println("Bin closed");
   } else if (distance <= 20) { // Open the bin
-    servo.write(104);
+    servo.write(88);
     digitalWrite(REDD_PIN, LOW);
     digitalWrite(GREE_PIN, HIGH);
     Serial.println("Bin open");

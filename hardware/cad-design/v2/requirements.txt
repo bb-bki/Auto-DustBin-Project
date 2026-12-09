@@ -1,0 +1,8 @@
+build123d
+trimesh
+numpy
+shapely
+rtree
+scipy
+networkx
+matplotlib
