@@ -28,7 +28,8 @@ constexpr unsigned long ECHO_TIMEOUT_US = 25000; // Give up on one reading after
 constexpr unsigned long SAMPLE_MS = 60;          // Time between readings (the HC-SR04 needs at least 50)
 constexpr uint8_t VOTE_WINDOW = 5;               // Look at the last 5 readings
 constexpr uint8_t VOTES_TO_OPEN = 3;             // 3 of the last 5 must be near to open
-constexpr unsigned long CLOSE_DELAY_MS = 2500;   // Stay open this long after the last near reading
+constexpr unsigned long CLOSE_DELAY_MS = 1500;   // Stay open this long after the last near reading
+constexpr unsigned long REARM_MS = 800;          // After closing, wait this long with nothing near before opening again
 constexpr uint16_t SENSOR_FAULT_SAMPLES = 60;    // This many empty readings in a row means a sensor fault
 
 // ----- Servo -----
@@ -42,7 +43,8 @@ constexpr unsigned long MOVE_MS = 600;    // Time allowed for the lid to finish 
 // so these numbers MUST be calibrated on the real build. Swap OPEN_US and CLOSE_US if the lid
 // moves the wrong way. Closing runs a little longer than opening so any drift is cleared at the
 // closed end, which is the reference position.
-constexpr int STOP_US = 1500;             // Neutral pulse. If it creeps, trim the pot on the servo.
+constexpr int STOP_US = 1500;             // Neutral pulse. If it creeps, trim the pot on the servo (see servo_test).
+constexpr bool DETACH_WHEN_IDLE = false;  // false: keep sending the neutral pulse so noise cannot spin it
 constexpr int OPEN_US = 1600;             // Slow turn one way
 constexpr int CLOSE_US = 1400;            // Slow turn the other way
 constexpr unsigned long OPEN_MS = 600;    // Run time to open the lid about 88 degrees
@@ -68,7 +70,7 @@ void servoSetup() {
   servo.attach(SERV_PIN, 500, 2500);
   servo.writeMicroseconds(STOP_US);
   delay(200);
-  servo.detach(); // Stop sending pulses so the servo does not creep
+  if (DETACH_WHEN_IDLE) servo.detach();
 #endif
 }
 
@@ -78,7 +80,7 @@ void startMove(bool open) {
   servo.write(open ? OPEN_ANGLE : CLOSED_ANGLE);
   moveEndMs = now + MOVE_MS;
 #else
-  servo.attach(SERV_PIN, 500, 2500);
+  if (!servo.attached()) servo.attach(SERV_PIN, 500, 2500);
   servo.writeMicroseconds(open ? OPEN_US : CLOSE_US);
   moveEndMs = now + (open ? OPEN_MS : CLOSE_MS);
 #endif
@@ -89,8 +91,10 @@ void startMove(bool open) {
 void finishMove() {
 #if SERVO_MODE == SERVO_CONTINUOUS
   servo.writeMicroseconds(STOP_US);
-  delay(30);
-  servo.detach();
+  if (DETACH_WHEN_IDLE) {
+    delay(30);
+    servo.detach();
+  }
 #endif
   lid = (lid == LID_OPENING) ? LID_OPEN : LID_CLOSED;
   Serial.println(lid == LID_OPEN ? "Lid open" : "Lid closed");
@@ -152,6 +156,7 @@ void loop() {
   static unsigned long lastSampleMs = 0;
   static unsigned long lastNearMs = 0;
   static unsigned long lastPrintMs = 0;
+  static bool armed = true;            // False after closing until the sensor has seen nothing near for a moment
   static int lastDistance = 0;
   unsigned long now = millis();
 
@@ -160,6 +165,7 @@ void loop() {
     finishMove();
     votes = 0;            // Forget readings taken while the motor was running
     lastNearMs = now;     // Always stay open for at least CLOSE_DELAY_MS after opening
+    if (lid == LID_CLOSED) armed = false; // Must see nothing near before it can open again
     lastSampleMs = now;
   }
 
@@ -178,7 +184,8 @@ void loop() {
 
   // Decide what the lid should do.
   uint8_t nearVotes = __builtin_popcount(votes);
-  if (lid == LID_CLOSED && nearVotes >= VOTES_TO_OPEN) {
+  if (!armed && !moving && nearVotes == 0 && (now - lastNearMs) >= REARM_MS) armed = true;
+  if (lid == LID_CLOSED && armed && nearVotes >= VOTES_TO_OPEN) {
     startMove(true);
   } else if (lid == LID_OPEN && nearVotes == 0 && (now - lastNearMs) >= CLOSE_DELAY_MS) {
     startMove(false);
@@ -189,12 +196,15 @@ void loop() {
 
   if ((now - lastPrintMs) >= 1000) {
     lastPrintMs = now;
-    Serial.print("Distance: ");
+    Serial.print("t=");
+    Serial.print(now / 1000);
+    Serial.print("s Distance: ");
     Serial.print(lastDistance);
     Serial.print(" cm, near readings: ");
     Serial.print(nearVotes);
     Serial.print("/");
     Serial.print(VOTE_WINDOW);
+    Serial.print(armed ? " armed" : " waiting");
     Serial.println(sensorFault ? ", SENSOR FAULT" : "");
   }
 }
