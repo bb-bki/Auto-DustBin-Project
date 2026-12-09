@@ -70,4 +70,5 @@ Written 9 December 2026, after the push rod mechanism kept jamming on the printe
 | Firmware rewrite, both servo types, serial tuning console | branch `fix/esp32-servo-firmware`, `firmware/final/` |
 | Bare servo test sketch | branch `fix/esp32-servo-firmware`, `firmware/servo_test/` |
 | Assembly guide (rod and servo diagrams) | `Auto-DustBin-assembly-guide.pdf`. Describes the old rod design, so it will be replaced |
-| Proposed replacement design | `docs/cad/REDESIGN-direct-drive.md` |
+| Replacement design (modelled, test print in progress) | `docs/cad/DESIGN-v3.md`, `hardware/cad-design/v3/`, plan in `docs/cad/REDESIGN-direct-drive.md` |
+| Test print checklist | `docs/cad/PRINT-TEST-v3.md` |

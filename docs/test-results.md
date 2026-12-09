@@ -35,3 +35,4 @@
 ## 4. Serial Monitor Sample Log (`115200` baud)
 ```text
 [Paste representative Serial Monitor output from your lab run here]
+```

@@ -1,8 +1,23 @@
-# Redesign: direct-drive hinge (proposed)
+# Redesign: direct-drive hinge
 
-**Status: proposed. Not yet modelled in CAD, not printed, not tested.** Everything below is a plan and some analysis. Numbers marked `approx` come from hand analysis and must be confirmed when the CAD is built. The video and deck describe the old push rod and need updating after this design is tried and tested (see the end of this file).
+**Status: modelled and interference-checked as v3 (`hardware/cad-design/v3/`, `DESIGN-v3.md`). Test print in progress, nothing proven yet.** This file is the original plan and reasoning. The first section below records what changed when it was built. The rest is left as planned, so numbers marked `approx` are superseded by `DESIGN-v3.md`. The video and deck describe the old push rod and need updating after this design is tried and tested (see the end of this file).
 
 Why we are doing this: `LESSONS.md`.
+
+## As built (v3), what differs from this plan
+| Plan | As built |
+|---|---|
+| Hinge axis 7 to 8 mm below the rim (`approx`) | 13 mm below the rim. The servo had to be turned vertical to fit in the rear column |
+| Servo with shaft along x, body flat | Servo vertical (long axis along z, shaft up, shaft along x). Upper mounting tab trimmed off, lower tab trapped in a slot |
+| Reuse the old rod channel as a conduit | A new 7.7 x 6 mm cable conduit from the pocket through the column and plinth ceiling |
+| Servo pocket location unspecified | Inserted from the rear and closed by a 2 mm cover plate with two M2 self tapping screws |
+| Lid arm slots | Each slot is the swept volume of its arm, so the slot end wall is the hard stop (first contact 91.25 degrees, working limit 88) |
+| Option B (hump) as fallback | Not needed. A 4 mm lower ledge behind the hinge axis clears the lid's rear edge instead |
+| Not anticipated | The lid lip's rear face has to sit 11.6 mm in front of the hinge axis, or it hits the rear wall at 2 to 10 degrees |
+| Footprint unchanged | 3 mm deeper at the back (129.8 vs 126.8 mm) |
+| Torque margin about 3 times solid | Unchanged. Lid goes over centre at about 75 degrees, so the servo must pull it closed |
+
+The test plan steps 1 to 6 below became `PRINT-TEST-v3.md`, the coupon, and `check_assembly.py` (already updated for the new geometry).
 
 ## Decisions already made
 | Question | Answer |

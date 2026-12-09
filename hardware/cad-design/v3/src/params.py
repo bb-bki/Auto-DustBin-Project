@@ -39,7 +39,6 @@ class Servo:
     tab_t: float = 2.5
     tab_hole_d: float = 2.0
     shaft_offset: float = 6.0   # shaft centre from body end
-    horn_arm: float = 16.0      # crank radius = rod stroke (pin in horn hole 16 mm from shaft)
     tab_to_top: float = 6.8     # (est) tab face to the shaft end face of the body
     tab_hole_pitch: float = 27.5  # (est) tab screw hole spacing
     horn_thk: float = 1.5       # (est) horn arm thickness
@@ -60,15 +59,9 @@ class Sensor:
 
 @dataclass(frozen=True)
 class Hinge:
-    """Lid hinge (STEP 2)."""
+    """Lid hinge pin and clearance."""
     pin_d: float = 3.0
-    barrel_d: float = 6.0   # equals lid thickness so barrels stay flush with the plate
     clearance: float = 0.4
-    open_angle_deg: float = 78.0   # reach measured by check_step2.py; servo 0..90 deg per Research.md
-    # two hinges, one each side of the push rod, so the lid cannot sway or twist
-    body_half: float = 4.0    # half width of the knuckle fixed to the bin (8 mm wide)
-    lid_len: float = 7.0      # width of each lid knuckle either side of it
-    pin_over: float = 0.6     # pin sticks out past the outer knuckle (glue or friction end)
 
 
 # ---------------------------------------------------------------- main params

@@ -1,53 +1,50 @@
-# Auto-DustBin CAD v2 (parametric)
+# Auto-DustBin CAD
 
-v1 was exported as STL meshes only, so it could not be edited. v2 rebuilds it in Python with [build123d](https://github.com/gumyr/build123d) so every dimension is a named parameter. Final print parts are in `hardware/cad-design/v2/stl/`.
+The CAD is parametric Python ([build123d](https://github.com/gumyr/build123d)), so every dimension is a named parameter. v1 was STL meshes only. v2 rebuilt it as code (push rod). v3 replaces the push rod with a direct-drive hinge.
 
 ## Status
-Revision 3 (push rod) is built and interference-checked, but the push rod jammed on the printed build. A direct-drive hinge is proposed to replace it (not yet modelled or tested). See `LESSONS.md` and `REDESIGN-direct-drive.md`.
-
-Revision 3 summary: Hidden electronics in a base plinth, servo push rod lifting a hinged lid, HC-SR04 and two LEDs in the front, hard stop on the lid, flush outside walls.
+| Version | State |
+|---|---|
+| v1 | Meshes only. Reference |
+| v2 (push rod) | Built and checked, but the rod jammed on the printed build. Superseded |
+| v3 (direct drive) | Modelled and interference-checked (lid swept 0 to 88 degrees, with controls). Test print in progress. Not yet shown to work. See `PRINT-TEST-v3.md` |
 
 ## Documents (this folder)
 | File | Purpose |
 |---|---|
-| `DESIGN.md` | The design, numbers, reasons, assembly order, assumptions to test fit |
-| `CHANGES.md` | Every change from v1 with the reason |
-| `LESSONS.md` | What went wrong, what we found, rules for the next design |
-| `REDESIGN-direct-drive.md` | Proposed replacement for the push rod (not yet built or tested) |
+| `DESIGN-v3.md` | Current design: how it works, parts, numbers, assembly, risks |
+| `PRINT-TEST-v3.md` | What to check on the test print, results table, and when to print plate 2 |
+| `LESSONS.md` | What went wrong with v2, what we found, rules for new designs |
+| `REDESIGN-direct-drive.md` | The plan and reasons behind v3, with an as-built section |
+| `CHANGES.md` | Every change from v1 with the reason (revision 4 is v3) |
+| `DESIGN.md` | v2 design. Still valid for the shell, sensor pod, LEDs and logo. Its push rod parts are superseded |
 | `BOARD.md` | The custom controller board, constraints, blank terminal mapping table |
-| `images/` | Board photos and the assembly section drawing |
+| `images/` | Board photos, `section_closed.png` (v2) and `section_v3_direct_drive.png` (v3) |
 
-## Code (`hardware/cad-design/v2/`)
+## Code
 | Path | Purpose |
 |---|---|
-| `src/params.py` | All dimensions (servo, board, sensor, hinge, enclosure). `Params.tidy()` is the default, `Params.v1()` holds numbers measured from v1 |
-| `src/build_parts.py` | Builds the printable parts into `stl/` |
-| `src/check_assembly.py` | Interference checks with positive controls, exit code 1 on failure |
-| `src/preview_section.py` | Draws the side section to `docs/cad/images/section_closed.png` |
-| `src/build_demo.py` | Demo assembly with electronics stand-ins into `demo/` |
-| `src/legacy/` | Step 1 recreation of v1 and its validation, kept as proof the method reproduces v1 |
-| `stl/` | Print-ready STL, each part in its print orientation |
-| `demo/` | `demo_closed.glb`, `demo_open.glb`, `demo_open_cutaway.glb`, `demo_closed.stl` (not for printing) |
+| `hardware/cad-design/v3/` | Current. `src/params.py`, `build_parts.py`, `check_assembly.py`, `preview_section.py`, `build_demo.py`, `stl/`, `demo/`. See its README |
+| `hardware/cad-design/v2/` | Push rod version, plus `src/legacy/` (v1 recreation proof). See its README |
 
-## Use
+## Use (v3)
 ```
-cd hardware/cad-design/v2
+cd hardware/cad-design/v3
 python -m venv venv && source venv/bin/activate
 pip install -r requirements.txt
 python src/build_parts.py       # writes stl/
-python src/check_assembly.py    # interference checks
-python src/preview_section.py   # section image
+python src/check_assembly.py    # interference checks and controls
+python src/preview_section.py   # section drawing
 python src/build_demo.py        # demo assembly into demo/
 ```
-Change a number in `src/params.py`, rerun the scripts, reprint.
+Change a number in `src/params.py`, rerun, reprint. `stl/bin.3mf` is a slicer project with the two build plates. It does not update itself when the STLs change, so rebuild the plates after changing parameters.
 
-## v1 recreation proof (legacy)
-```
-python src/legacy/build_v1_recreation.py --v1
-python src/legacy/validate_v1_recreation.py
-```
+## v1 recreation proof (v2 legacy folder)
+The v2 code reproduced v1 within these errors, which is why the parametric method is trusted for geometry:
 | Part | Volume error | Mean surface distance | Max surface distance |
 |---|---|---|---|
 | Bin body | 0.06 % | 0.002 mm | 0.049 mm |
 | Lid | 0.00 % | 0.000 mm | 0.000 mm |
 | Electronics box | 0.10 % | 0.001 mm | 0.005 mm |
+
+Matching the model is not the same as working when printed. The v2 push rod passed every check and still jammed. That is why v3 has a coupon test first.
