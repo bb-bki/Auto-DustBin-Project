@@ -1,5 +1,8 @@
 # Final design: hidden electronics, flush shell, hinge, servo push rod, front sensor
 
+> **Status, 9 December 2026:** the push rod mechanism described below jammed on the printed build and is being replaced by a direct-drive hinge. See `LESSONS.md` for what went wrong and `REDESIGN-direct-drive.md` for the proposed design (not yet built or tested). The rest of this file (flush shell, sensor pod, LEDs, logo, hinge, stop) still applies unless the redesign says otherwise.
+
+
 Goal: nothing electronic inside the bin, everything hidden so it looks clean, a lid hinge, a servo that pushes the lid up from below with a stick, the distance sensor and indicator LEDs built into the front with their wiring routed to the bottom compartment, a hard stop on the lid, and one flush outside surface.
 
 Built by `src/build_parts.py`, checked by `src/check_assembly.py`. Every number comes from `src/params.py`. Print-ready STL files are in `hardware/cad-design/v2/stl/`. Side section: `images/section_closed.png`.

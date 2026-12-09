@@ -82,3 +82,16 @@ Update: still too much friction at 2.6 mm, so `rod_w` is now 2.2 mm and the foot
 The 3.0 mm square rod was too tight in the 3.4 mm channels once printed. New `rod_w` = 2.6 mm sets the printed shaft and `foot_t` = 2.6 mm so they still share one flat face. The channels stay 3.4 mm (`rod_d` + `rod_clear`), giving 0.4 mm of slack per side. Assembly checks pass. Body, plinth and tray STLs were regenerated because the servo tab position follows `foot_t`.
 
 Open items: see "Assumptions to test fit" in `DESIGN.md`.
+
+## Revision 4 (proposed): direct-drive hinge, not yet built
+| # | Change | Reason |
+|---|---|---|
+| 39 | Push rod, rod channels, tray servo partition and foot slot to be removed. Servo shaft sits on the lid hinge axis and turns the lid directly | The push rod kept jamming after rows 38 and the rod fit fix. Too many tight fits in a row, and a sideways load that grows with the lid angle. Details in `LESSONS.md` |
+| 40 | Hinge axis to drop about 7 to 8 mm below the rim, lid gets two hinge arms that reach into slots in the rear column | The servo body stands at least 6.1 mm above its shaft and would hit the lid at the current hinge height |
+| 41 | Support both positional and continuous rotation servos, designed around the continuous one | The servo we have is continuous. Hard stops at both ends, timed moves in firmware |
+| 42 | Old rod channel to be reused as a servo cable conduit | No new wall penetration needed |
+
+Status: proposed. Nothing here is in `params.py`, the STLs or the checks yet. Plan, risks and test plan: `REDESIGN-direct-drive.md`. Order: print a coupon, test the servo, then reprint the body, lid, tray and plinth.
+
+## Mistakes and findings
+Written up in `LESSONS.md`.

@@ -3,13 +3,17 @@
 v1 was exported as STL meshes only, so it could not be edited. v2 rebuilds it in Python with [build123d](https://github.com/gumyr/build123d) so every dimension is a named parameter. Final print parts are in `hardware/cad-design/v2/stl/`.
 
 ## Status
-Redesign built and interference-checked (needs a physical test fit). Hidden electronics in a base plinth, servo push rod lifting a hinged lid, HC-SR04 and two LEDs in the front, hard stop on the lid, flush outside walls.
+Revision 3 (push rod) is built and interference-checked, but the push rod jammed on the printed build. A direct-drive hinge is proposed to replace it (not yet modelled or tested). See `LESSONS.md` and `REDESIGN-direct-drive.md`.
+
+Revision 3 summary: Hidden electronics in a base plinth, servo push rod lifting a hinged lid, HC-SR04 and two LEDs in the front, hard stop on the lid, flush outside walls.
 
 ## Documents (this folder)
 | File | Purpose |
 |---|---|
 | `DESIGN.md` | The design, numbers, reasons, assembly order, assumptions to test fit |
 | `CHANGES.md` | Every change from v1 with the reason |
+| `LESSONS.md` | What went wrong, what we found, rules for the next design |
+| `REDESIGN-direct-drive.md` | Proposed replacement for the push rod (not yet built or tested) |
 | `BOARD.md` | The custom controller board, constraints, blank terminal mapping table |
 | `images/` | Board photos and the assembly section drawing |
 
