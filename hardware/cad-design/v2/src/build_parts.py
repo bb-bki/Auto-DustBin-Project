@@ -239,8 +239,8 @@ def make_tray(p, L):
 def make_rod(p, L):
     """Local frame: z = 0 at the crank pin, x = 0, y = 0 on the rod axis."""
     arm = p.servo.horn_arm
-    foot = blk(-13, 13, -p.foot_t / 2, p.foot_t / 2, -5, L.foot_top)
-    foot = foot - blk(-(arm / 2 + 1.2), arm / 2 + 1.2, -2, 2, -1.2, 1.2)
+    foot = blk(-15, 15, -p.foot_t / 2, p.foot_t / 2, -5, L.foot_top)
+    foot = foot - blk(-(arm / 2 + 3.0), arm / 2 + 3.0, -2, 2, -1.8, 1.8)   # roomy slot so a threaded screw pin cannot bind
     h = p.rod_w / 2   # square shaft, flush with the -y face of the foot so the rod lies flat
     y0 = -p.foot_t / 2
     return foot + blk(-h, h, y0, y0 + p.rod_w, L.foot_top - 0.5, L.foot_top + L.rod_len)
