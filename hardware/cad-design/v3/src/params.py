@@ -31,19 +31,23 @@ class Board:
 
 @dataclass(frozen=True)
 class Servo:
-    """SG90 micro servo (STEP 2). Standard published dimensions."""
-    body_l: float = 22.5
-    body_w: float = 12.2
-    body_h: float = 22.7      # body without horn
-    tab_span: float = 32.5    # overall length across mounting tabs
-    tab_t: float = 2.5
+    """Keyestudio 9g micro servo (SG90 clone), measured from photos on 16 Dec 2026.
+    Values marked (photo) were read off a calibrated photo (tab span 32.3 mm as the scale), so
+    they are good to about 0.3 mm. Re-measure with calipers and edit them here, then rebuild.
+    See docs/cad/SERVO-MEASUREMENTS.md for where each number is taken."""
+    body_l: float = 22.2      # (photo) case length, along the tabs. Read 21.9
+    body_w: float = 12.4      # case thickness (caliper)
+    body_h: float = 22.4      # (photo) flat top face of the case to the bottom face, boss and shaft not included
+    tab_span: float = 32.3    # overall length across mounting tabs (caliper)
+    tab_t: float = 2.8        # (photo) tab thickness
     tab_hole_d: float = 2.0
-    shaft_offset: float = 6.0   # shaft centre from body end
-    tab_to_top: float = 6.8     # (est) tab face to the shaft end face of the body
-    tab_hole_pitch: float = 27.5  # (est) tab screw hole spacing
-    horn_thk: float = 1.5       # (est) horn arm thickness
+    shaft_offset: float = 7.6   # (photo) shaft centre from the nearer end of the case. Was 6.0 (datasheet guess)
+    tab_to_top: float = 3.5     # (photo) flat top face to the nearer face of the tab. Was 6.8 (guess)
+    boss_d: float = 11.7        # (photo) round boss around the shaft
+    boss_h: float = 4.3         # (photo) boss height above the flat top face
+    boss_len: float = 15.3      # (photo) boss area reaches this far from the shaft end of the case (includes the small bump)
+    shaft_len: float = 2.4      # (photo) spline above the boss
     clearance: float = 0.4
-
 
 @dataclass(frozen=True)
 class Sensor:
@@ -131,10 +135,10 @@ class Params:
     power_port_x: float = 30.0    # elliptical cable port in the plinth rear
     power_port_z: float = 16.0
     # --- direct-drive hinge (v3). The servo shaft is the lid hinge axis. See docs/cad/REDESIGN-direct-drive.md
-    hinge_drop: float = 13.0      # hinge axis below the bin rim. Sets how far the lid arms reach down
+    hinge_drop: float = 15.0      # hinge axis below the bin rim. Sets how far the lid arms reach down
     lid_gap: float = 0.3
     lid_max_angle: float = 88.0   # working limit. Slot walls give a hard stop about 3 deg beyond it
-    arm_t: float = 4.0            # lid arm thickness along x
+    arm_t: float = 4.0            # thickness of the plain (pin) lid arm along x. The servo side arm is horn_hub_h + arm_wall thick
     arm_half: float = 4.5         # lid arm half width along y
     arm_clear: float = 0.4        # slot clearance around the swept arm
     arm_pin_x: float = -30.0      # plain hinge arm, centre x. Pin runs along x through the column
@@ -142,8 +146,12 @@ class Params:
     pin_hole_end: float = -23.0   # pin hole stops here (inside the column, past the arm slot)
     servo_wall_front: float = 2.5   # column wall between the cavity and the servo pocket
     servo_wall_end: float = 2.0     # column wall at the +x end beyond the servo
-    servo_fit: float = 0.25         # pocket clearance around the servo body
-    tab_slot_clear: float = 0.3
+    servo_fit: float = 0.4          # pocket clearance around the servo body
+    tab_slot_clear: float = 0.5
+    horn_hub_h: float = 4.0         # (est) horn hub height, the part above the flat arm. MEASURE the horn you will use
+    horn_arm_thk: float = 1.5       # (est) thickness of the flat arm part of the horn. MEASURE
+    horn_gap: float = 0.2           # air gap between the boss top and the underside of the horn
+    arm_wall: float = 2.5           # lid arm material over the horn hub (screw head sits in the first 1.5 mm)
     horn_len: float = 12.0          # horn arm trimmed to this radius so it stays below the lid plate
     horn_w: float = 7.0             # width of the horn arm
     horn_hub_d: float = 8.0

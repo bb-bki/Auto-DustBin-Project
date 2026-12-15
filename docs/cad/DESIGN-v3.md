@@ -1,6 +1,6 @@
 # v3 design: direct-drive hinge
 
-**Status: modelled and interference-checked in CAD. Not printed, not tested.** Build the two coupon parts first (see "Test before printing the big parts"). Why the push rod was dropped: `LESSONS.md`. Plan and reasons: `REDESIGN-direct-drive.md`. Code: `hardware/cad-design/v3/`. Section drawing: `images/section_v3_direct_drive.png`.
+**Status: v3.1. The first test print (v3.0) showed the lid arm works but the servo did not fit, because the servo model was wrong. v3.1 uses measured servo numbers (`SERVO-MEASUREMENTS.md`) and passes a new slide-in check. Not yet printed.** Build the coupon first (see `PRINT-TEST-v3.md`). Why the push rod was dropped: `LESSONS.md`. Plan and reasons: `REDESIGN-direct-drive.md`. Code: `hardware/cad-design/v3/`. Section drawing: `images/section_v3_direct_drive.png`.
 
 ## How it works
 The servo shaft is the lid's hinge axis. The horn nests in a recess in a lid arm and is clamped by one screw, so when the shaft turns, the lid turns. A second lid arm turns on a plain 3 mm pin at the other end of the column. There is no rod, slot, crank pin or push channel.
@@ -8,10 +8,10 @@ The servo shaft is the lid's hinge axis. The horn nests in a recess in a lid arm
 | | v2 (push rod) | v3 (direct drive) |
 |---|---|---|
 | Moving joints | Horn pin in slot, rod in channel, rod on lid, hinge | Servo shaft and one plain pin |
-| Hinge axis | 3.3 mm above the rim | 13 mm below the rim |
+| Hinge axis | 3.3 mm above the rim | 15 mm below the rim |
 | Servo | In the plinth, behind a tray partition | In the rear column of the bin body, at the +x end |
 | Parts removed | | Push rod, rod channels, tray partition, two knuckle hinges, stop lugs |
-| Footprint | 86 x 126.8 mm | 86 x 129.8 mm (3 mm deeper at the back) |
+| Footprint | 86 x 126.8 mm | 86 x 130.3 mm (3.5 mm deeper at the back) |
 | Lid angle | Set by the crank | Equals the servo angle |
 
 ## Parts (all in `hardware/cad-design/v3/stl/`)
@@ -29,20 +29,20 @@ The servo shaft is the lid's hinge axis. The horn nests in a recess in a lid arm
 ## Numbers (from `params.py` and `layout()`)
 | Item | Value |
 |---|---|
-| Hinge axis | 13 mm below the rim, at y = 54.85 mm (cavity centre = 0) |
-| Servo | Long axis vertical, shaft up, shaft along x, shaft end face at x = 18.3 mm, body to x = 41 mm. Upper mounting tab trimmed off |
-| Lid arms | 4 mm thick, 9 mm wide. Servo side arm at x 13.8 to 17.8. Plain arm at x = -30 |
+| Hinge axis | 15 mm below the rim (was 13 in v3.0), at y = 55.1 mm (cavity centre = 0). Deeper so the real servo (shaft 7.6 mm from its end) leaves a roof over the pocket |
+| Servo | Long axis vertical, shaft up, shaft along x, flat top face at x = 18.6 mm, body to x = 41 mm. The round boss (11.7 mm wide, 4.3 mm tall) sits in its own cut in front of the top face. The tab nearest the shaft is trimmed off, the other tab goes in its slot. Slides in from the back |
+| Lid arms | 9 mm wide. Servo side arm is 6.5 mm thick (horn hub 4 mm plus 2.5 mm wall), x 7.6 to 14.1, with the horn nested in a two level pocket. Plain arm 4 mm thick at x = -30 |
 | Slots | Each slot is the swept volume of its arm (0 to 88 degrees, 0.4 mm clearance), so the slot wall is the hard stop. Measured stop: the lid first touches the body at 91.25 degrees, 3 degrees beyond the 88 degree working limit |
-| Rear ledge | The column top behind the hinge axis is 4 mm below the rim, so the lid's rear edge swings clear |
+| Rear ledge | The column top behind the hinge axis is 3.6 mm below the rim, so the lid's rear edge swings clear |
 | Lid lip | Rear face moved 11.6 mm in front of the hinge axis. A lip at the old position would hit the rear wall as the lid starts to open |
 | Cable | Conduit 7.7 x 6 mm from the bottom of the servo pocket down through the column and the plinth ceiling |
-| Horn | Trim the horn arm to 12 mm radius so it stays under the lid plate |
+| Horn | Trim the horn arm to 12 mm radius so it stays under the lid plate. Hub height 4 mm and arm 1.5 mm are estimates, measure yours. Use an M2 screw about 8 mm long for the centre screw |
 | Over centre | The open lid's centre of mass passes over the hinge at about 75 degrees (estimate). Above that the lid falls open against the stop, so the servo has to pull it closed |
 | Torque | About 0.03 N m (light infill) to 0.06 N m (solid) to hold the closed lid, against about 0.17 N m SG90 stall. Estimates |
 
 ## Assembly (planned)
 1. Print and test the coupon first.
-2. Prepare the servo: cut the upper mounting tab flush with the case. Trim the horn arm to 12 mm radius.
+2. Prepare the servo: cut the mounting tab nearest the shaft flush with the case (the short side). Trim the horn arm to 12 mm radius.
 3. Wire the sensor and LEDs as before and push the wires down their conduit.
 4. Feed the servo cable down the servo conduit and slide the servo into its pocket from the back, shaft end toward the centre, lower tab into its slot.
 5. Set the servo to the closed position. Press the horn on the shaft pointing straight up.
@@ -52,7 +52,7 @@ The servo shaft is the lid's hinge axis. The horn nests in a recess in a lid arm
 9. Move the lid by hand with the servo unpowered (it should swing freely 0 to 88 degrees and stop on the slot wall), then power it.
 
 ## Test before printing the big parts
-Print `coupon_body.stl` and `coupon_lid.stl` (small, quick). They are cut from the real parts, so they carry the same pocket, tab slot, arm slot, rebate, ledge and arm. With a servo in the coupon:
+Print `plate1_coupon_test.3mf` (`coupon_body.stl`, `coupon_lid.stl`, about an hour). They are cut from the real parts, so they carry the same pocket, boss cut, tab slot, arm slot, rebate, ledge and arm. The v3.0 coupon showed the arm swings well but the servo did not fit (`PRINT-TEST-v3.md`). With a servo in the v3.1 coupon:
 - The servo slides in from the back without force, and the lower tab seats in its slot.
 - The trimmed horn nests in the arm recess and the shaft turns freely.
 - The arm swings by hand from 0 to 88 degrees without touching anything and stops on the slot wall.
@@ -64,8 +64,8 @@ Print `coupon_body.stl` and `coupon_lid.stl` (small, quick). They are cut from t
 - The column behind the hinge axis is lowered 4 mm and the arm slots are open to the back. Both show from behind. This is cosmetic.
 - The servo pocket is open to the back and the roof is a long bridge. Print it carefully.
 - A continuous servo has no position memory, so firmware must drive into the closed seat and the slot stop (see `REDESIGN-direct-drive.md`). The firmware lives on branch `fix/esp32-servo-firmware` and has not been changed for v3.
-- Estimates still to verify on the coupon: SG90 tab position and size, horn size and spline depth, shaft protrusion, cable exit position.
+- Still estimates: horn hub height, arm thickness and hub diameter, and the cable exit position. Servo numbers are from photos and good to about 0.3 mm (`SERVO-MEASUREMENTS.md`).
 - `check_assembly.py` shows the geometry clears. It cannot show that printed parts will not bind. That is why the coupon comes first.
 
 ## Checks (`hardware/cad-design/v3/src/check_assembly.py`)
-All pass. The lid and horn are swept from 0 to 88 degrees against the body, cover and servo. Seven positive controls prove the test can fail: board underside against the standoffs, logo bay against its plate, the lid forced to 94 and 100 degrees (hard stop), the servo moved 1 mm into the front wall, the pin moved 1.6 mm, and the lid sunk 1 mm.
+All pass. The lid and horn are swept from 0 to 88 degrees against the body, cover and servo. The servo is also slid in from the rear to check the actual path. Eleven positive controls prove the test can fail: board underside against the standoffs, logo bay against its plate, the lid forced to 94 and 100 degrees (hard stop), the servo moved 1 mm into the front wall, the pin moved 1.6 mm, the lid sunk 1 mm, and four wrong servos (old tab position, wider boss, thicker case, longer case) that must fail to slide in.

@@ -54,6 +54,13 @@ Written 9 December 2026, after the push rod mechanism kept jamming on the printe
 - We changed the model several times in a row without a physical test between changes. Test one change at a time.
 - Photos from the user found the real fault (pin in the slot) faster than any amount of analysis. Ask for photos earlier.
 
+## v3.0 first print (16 Dec 2026)
+| # | What happened | Cause | Status |
+|---|---|---|---|
+| 14 | The servo did not fit the printed coupon. The lid arm worked well | The CAD servo was a plain box from datasheet guesses. The real servo has a boss around the shaft, the tab is 3.3 mm closer to the top, and the shaft is 1.6 mm further from the end | fixed in v3.1, untested |
+| 15 | All CAD checks passed on v3.0 | The checks only tested the seated position, with the wrong servo model | fixed: servo is now slid in from the rear, with controls that fail on the old numbers |
+| 16 | We never measured the servo before modelling it | Dimensions marked (est) in `params.py` were trusted | fixed: measured from photos. Horn still to measure |
+
 ## Rules for the next design
 1. Fewer moving joints. Prefer a single rotating joint over a slider.
 2. No sliding fit with less than 0.5 mm per side in a printed part, and no mechanism that depends on two printed parts lining up.
@@ -62,6 +69,8 @@ Written 9 December 2026, after the push rod mechanism kept jamming on the printe
 5. Give every moving part a hard stop at both ends, so a continuous servo cannot run on.
 6. Keep the lid light (15 to 20 percent infill) so the servo has margin.
 7. Change one thing at a time and test it.
+8. Measure the real part (with photos of it next to calipers) before modelling anything around it. A dimension marked (est) is not a measurement.
+9. Check the assembly path, not just the final position. Slide each part in from where your hand will be.
 
 ## Where the fixes live
 | Item | Location |
@@ -70,5 +79,5 @@ Written 9 December 2026, after the push rod mechanism kept jamming on the printe
 | Firmware rewrite, both servo types, serial tuning console | branch `fix/esp32-servo-firmware`, `firmware/final/` |
 | Bare servo test sketch | branch `fix/esp32-servo-firmware`, `firmware/servo_test/` |
 | Assembly guide (rod and servo diagrams) | `Auto-DustBin-assembly-guide.pdf`. Describes the old rod design, so it will be replaced |
-| Replacement design (modelled, test print in progress) | `docs/cad/DESIGN-v3.md`, `hardware/cad-design/v3/`, plan in `docs/cad/REDESIGN-direct-drive.md` |
+| Replacement design (v3.1, measured servo, not yet printed) | `docs/cad/DESIGN-v3.md`, `hardware/cad-design/v3/`, plan in `docs/cad/REDESIGN-direct-drive.md` |
 | Test print checklist | `docs/cad/PRINT-TEST-v3.md` |

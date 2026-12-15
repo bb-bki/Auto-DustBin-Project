@@ -7,13 +7,15 @@ The CAD is parametric Python ([build123d](https://github.com/gumyr/build123d)), 
 |---|---|
 | v1 | Meshes only. Reference |
 | v2 (push rod) | Built and checked, but the rod jammed on the printed build. Superseded |
-| v3 (direct drive) | Modelled and interference-checked (lid swept 0 to 88 degrees, with controls). Test print in progress. Not yet shown to work. See `PRINT-TEST-v3.md` |
+| v3.0 (direct drive) | First test print: lid arm worked, servo did not fit (servo model was wrong) |
+| v3.1 (direct drive) | Corrected with measured servo numbers. Interference and slide-in checks pass. Not yet printed. See `PRINT-TEST-v3.md` |
 
 ## Documents (this folder)
 | File | Purpose |
 |---|---|
 | `DESIGN-v3.md` | Current design: how it works, parts, numbers, assembly, risks |
-| `PRINT-TEST-v3.md` | What to check on the test print, results table, and when to print plate 2 |
+| `PRINT-TEST-v3.md` | First print result, what to print next and in which order, fit checks |
+| `SERVO-MEASUREMENTS.md` | Servo and horn numbers used in the CAD, where they came from, how to re-measure |
 | `LESSONS.md` | What went wrong with v2, what we found, rules for new designs |
 | `REDESIGN-direct-drive.md` | The plan and reasons behind v3, with an as-built section |
 | `CHANGES.md` | Every change from v1 with the reason (revision 4 is v3) |
@@ -37,7 +39,7 @@ python src/check_assembly.py    # interference checks and controls
 python src/preview_section.py   # section drawing
 python src/build_demo.py        # demo assembly into demo/
 ```
-Change a number in `src/params.py`, rerun, reprint. `stl/bin.3mf` is a slicer project with the two build plates. It does not update itself when the STLs change, so rebuild the plates after changing parameters.
+Change a number in `src/params.py`, rerun, reprint. `plates/*.3mf` are ready to slice plates for a 256 x 256 mm bed (`python src/export_plates.py` rebuilds them after a change).
 
 ## v1 recreation proof (v2 legacy folder)
 The v2 code reproduced v1 within these errors, which is why the parametric method is trusted for geometry:

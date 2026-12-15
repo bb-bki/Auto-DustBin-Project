@@ -1,5 +1,5 @@
 """Side sections of the v3 rear column, drawn to docs/cad/images/section_v3_direct_drive.png.
-Left: through the servo (x = 30). Right: through the lid arm and horn (x = 17.2), lid at 0, 45 and 88 degrees."""
+Left: through the servo (x = 30). Right: through the lid arm and horn (x = arm centre), lid at 0, 45 and 88 degrees."""
 import sys
 import tempfile
 from pathlib import Path
@@ -42,7 +42,7 @@ mh = {a: mesh(horn_solid(p, L, a), f"horn{a}") for a in angles}
 
 fig, axs = plt.subplots(1, 2, figsize=(13, 7.2))
 for ax, x, title in ((axs[0], 30.0, "Through the servo (x = 30 mm), lid closed"),
-                     (axs[1], 17.2, "Through the lid arm and horn (x = 17.2 mm), lid at 0, 45 and 88 deg")):
+                     (axs[1], round((L.arm1_x0 + L.horn_x1) / 2, 1), "Through the lid arm and horn (x = %.1f mm), lid at 0, 45 and 88 deg" % ((L.arm1_x0 + L.horn_x1) / 2))):
     def draw(loops, fc, ec="k", alpha=1.0, lw=0.8, z=1):
         for lp in loops:
             ax.fill(lp[:, 0], lp[:, 1], facecolor=fc, edgecolor=ec, alpha=alpha, lw=lw, zorder=z)

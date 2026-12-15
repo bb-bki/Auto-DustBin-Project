@@ -98,5 +98,16 @@ Open items: see "Assumptions to test fit" in `DESIGN.md`.
 
 Status: modelled, `check_assembly.py` passes with controls, STLs and `bin.3mf` exist. Not printed or tested. Design: `DESIGN-v3.md`. Test: `PRINT-TEST-v3.md`. Reasons: `REDESIGN-direct-drive.md`.
 
+## Revision 5: v3.1, servo model corrected after the first print
+| # | Change | Reason |
+|---|---|---|
+| 48 | Servo numbers replaced with values read from photos of the real servo (shaft 7.6 mm from the end, tab 3.5 mm from the top face, tab 2.8 mm, case 12.4 mm thick, boss 11.7 x 4.3 mm). See `SERVO-MEASUREMENTS.md` | The v3.0 coupon showed the servo did not fit. The model used datasheet guesses that were wrong |
+| 49 | Boss cut added in the rear column, open to the back | The round boss around the shaft is wider than the lid arm slot and stands 4.3 mm above the case |
+| 50 | Hinge axis 13 to 15 mm below the rim, rear ledge 3.6 mm below the rim, footprint 130.3 mm deep | The shaft sits further from the case end, so the pocket top rose. 15 mm keeps a 3.4 mm roof over the pocket |
+| 51 | Servo side lid arm 6.5 mm thick with a two level horn pocket (hub plus flat arm). New parameters `horn_hub_h`, `horn_arm_thk`, `horn_gap`, `arm_wall` | The horn has a tall hub and sits on top of the boss, not directly on the case |
+| 52 | Pocket clearance 0.25 to 0.4 mm per side, tab slot clearance 0.3 to 0.5 mm | Printed pockets come out small. The measured case is 0.2 mm thicker than the datasheet value |
+| 53 | `check_assembly.py` slides the servo in from the rear and has controls that fail on the old wrong dimensions | The first checks only tested the final seated position with a wrong servo model, so they passed |
+| 54 | Plate files (`plates/*.3mf`) and `export_plates.py` added, old `bin.3mf` renamed `OLD-v3.0-bin-DO-NOT-PRINT.3mf` | The old plate contained the v3.0 parts, which no longer fit |
+
 ## Mistakes and findings
 Written up in `LESSONS.md`.

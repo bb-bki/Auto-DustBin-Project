@@ -75,12 +75,13 @@ def layout(p: Params) -> SimpleNamespace:
     L.tab_x1 = L.tab_x0 + s.tab_t
     L.tab_zbot = (L.servo_ztop + L.servo_zbot) / 2 - s.tab_span / 2
     # lid arms
-    rd = 1.0                                     # horn recess depth in the servo side arm
-    L.arm1_x1 = L.servo_x0 - s.horn_thk + rd
-    L.arm1_x0 = L.arm1_x1 - p.arm_t
+    L.horn_x1 = L.servo_x0 - s.boss_h - p.horn_gap  # underside of the horn, just above the boss
+    L.horn_x0 = L.horn_x1 - p.horn_hub_h            # top of the hub
+    L.arm1_x1 = L.horn_x1                           # the servo side arm's +x face is level with the horn underside
+    L.arm1_t = p.horn_hub_h + p.arm_wall
+    L.arm1_x0 = L.arm1_x1 - L.arm1_t
     L.arm2_x0 = p.arm_pin_x - p.arm_t / 2
     L.arm2_x1 = p.arm_pin_x + p.arm_t / 2
-    L.recess_d = rd
     L.arm_top = L.zt + 0.5
     # rear ledge: lid rear bottom corner sweeps a circle of this radius about the hinge axis
     R = p.hinge_drop + p.lid_gap
@@ -151,6 +152,10 @@ def make_body(p, L):
     bw2 = s.body_w / 2 + p.servo_fit
     body = body - blk(L.servo_x0 - 0.05, L.servo_x1 + p.servo_fit, hy - bw2, L.y_back + 1,
                       L.servo_zbot - p.servo_fit, L.servo_ztop + p.servo_fit)
+    # boss relief: the round boss (and its small bump) stands proud of the case top and must slide in from the rear
+    bz1 = L.servo_ztop - s.shaft_offset + s.boss_d / 2 + p.servo_fit
+    bz0 = L.servo_ztop - s.boss_len - p.servo_fit
+    body = body - blk(L.horn_x1 - 0.3, L.servo_x0 + 0.05, hy - s.boss_d / 2 - p.servo_fit, L.y_back + 1, bz0, bz1)
     body = body - blk(L.tab_x0 - p.tab_slot_clear, L.tab_x1 + p.tab_slot_clear, hy - bw2, L.y_back + 1,
                       L.tab_zbot - p.tab_slot_clear, L.servo_zbot + 1)
     body = body - blk(L.cov_x0, L.cov_x1, L.y_back - p.cover_t, L.y_back + 1, L.cov_z0, L.cov_z1)
@@ -169,12 +174,16 @@ def make_body(p, L):
     return body
 
 
-def horn_shape(p, L, x0, x1, grow=0.0):
-    """Horn outline (hub plus trimmed arm pointing up at lid closed), x0..x1, about the hinge axis."""
+def horn_shape(p, L, grow=0.0, ext=0.0):
+    """Horn outline about the hinge axis: a hub (x horn_x0..horn_x1) and the flat arm, trimmed and pointing up
+    at lid closed, on the underside of the hub (x horn_x1 - horn_arm_thk..horn_x1). ext extends both past the
+    underside, for cutting the recess open on the +x face."""
     g = grow
     hy, hz = L.hinge_y, L.hinge_z
-    return (cylx(p.horn_hub_d / 2 + g, x0, x1, hy, hz)
-            + blk(x0, x1, hy - p.horn_w / 2 - g, hy + p.horn_w / 2 + g, hz, hz + p.horn_len + g))
+    hub = cylx(p.horn_hub_d / 2 + g, L.horn_x0 - g, L.horn_x1 + ext, hy, hz)
+    bar = blk(L.horn_x1 - p.horn_arm_thk - g, L.horn_x1 + ext, hy - p.horn_w / 2 - g, hy + p.horn_w / 2 + g,
+              hz, hz + p.horn_len + g)
+    return hub + bar
 
 
 def make_lid(p, L):
@@ -201,7 +210,7 @@ def make_lid(p, L):
     # servo side arm: screw hole with a head counterbore on the -x face, horn recess on the +x face
     plate = plate - cylx(p.screw_clear / 2, L.arm1_x0 - 1, L.arm1_x1 + 1, hy, hz)
     plate = plate - cylx(4.2 / 2, L.arm1_x0 - 1, L.arm1_x0 + 1.5, hy, hz)
-    plate = plate - horn_shape(p, L, L.arm1_x1 - L.recess_d, L.arm1_x1 + 1, p.horn_recess_clear)
+    plate = plate - horn_shape(p, L, p.horn_recess_clear, 1.0)
     return plate
 
 
@@ -226,12 +235,14 @@ def servo_solid(p, L):
     bw2 = s.body_w / 2
     body = blk(L.servo_x0, L.servo_x1, hy - bw2, hy + bw2, L.servo_zbot, L.servo_ztop)
     tab = blk(L.tab_x0, L.tab_x1, hy - bw2, hy + bw2, L.tab_zbot, L.servo_zbot + 0.5)
-    return body + tab   # the shaft is inside the horn hub, see horn_solid
+    boss = (cylx(s.boss_d / 2, L.horn_x1, L.servo_x0, hy, hz)
+            + blk(L.horn_x1, L.servo_x0, hy - s.boss_d / 2 + 0.5, hy + s.boss_d / 2 - 0.5, L.servo_ztop - s.boss_len, hz))
+    return body + tab + boss   # the shaft is inside the horn hub, see horn_solid
 
 
 def horn_solid(p, L, angle=0.0):
     s = p.servo
-    h = horn_shape(p, L, L.servo_x0 - s.horn_thk, L.servo_x0)
+    h = horn_shape(p, L)
     return h.rotate(Axis((0, L.hinge_y, L.hinge_z), (1, 0, 0)), -angle)
 
 
@@ -294,7 +305,7 @@ def make_sensor_plate(p, L):
 
 def make_coupon(p, L):
     """Fit test piece: the servo end of the rear column and one lid arm. Small and quick to print."""
-    box = blk(L.servo_x0 - 9, L.x_half + 1, L.hinge_y - 10, L.y_back + 1, L.hinge_z - 27, L.rim_z + 1)
+    box = blk(L.arm1_x0 - p.arm_engage - p.arm_clear - 2.0, L.x_half + 1, L.hinge_y - 10, L.y_back + 1, L.hinge_z - 27, L.rim_z + 1)
     body = make_body(p, L) & box
     lbox = blk(L.arm1_x0 - 4, L.arm1_x1 + 4, L.hinge_y - 22, L.hinge_y + 10, L.hinge_z - 6, L.zt + p.lid_t + 1)
     lid = make_lid(p, L) & lbox

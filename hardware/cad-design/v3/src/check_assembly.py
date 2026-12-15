@@ -4,6 +4,7 @@ Passing these checks says the geometry clears. It does not say the printed parts
 print the coupon (coupon_body.stl, coupon_lid.stl) and test the servo before printing the rest."""
 import math
 import sys
+from dataclasses import replace
 from build123d import Pos, Axis
 from params import Params
 from build_parts import (layout, blk, make_body, make_lid, make_pin, make_plinth, make_tray,
@@ -76,6 +77,29 @@ controls = [
     ("control: servo moved 1 mm toward the front hits its pocket", vol(Pos(0, -1.0, 0) * servo, body)),
     ("control: pin moved 1.6 mm down hits the body", vol(Pos(0, 0, -1.6) * pin, body)),
     ("control: lid sunk 1 mm hits the body", vol(Pos(0, 0, -1.0) * lid, body)),
+]
+# how the servo actually goes in: slid forward from behind the bin, so it must pass the whole way
+def slide_in(servo_shape, body_shape, start=30.0, step=1.5):
+    worst = 0.0
+    d = start
+    while d >= 0:
+        worst = max(worst, vol(Pos(0, d, 0) * servo_shape, body_shape))
+        d -= step
+    return worst
+
+
+p_old_tab = replace(p, servo=replace(p.servo, tab_to_top=6.8))       # the tab position we had wrong
+p_big_boss = replace(p, servo=replace(p.servo, boss_d=p.servo.boss_d + 3.0))
+p_wide = replace(p, servo=replace(p.servo, body_w=p.servo.body_w + 0.9))
+p_long = replace(p, servo=replace(p.servo, body_l=p.servo.body_l + 1.0, tab_span=p.servo.tab_span + 1.0))
+checks.append(("servo slides in from the rear (30 mm of travel) without touching the body", slide_in(servo, body)))
+controls += [
+    ("control: tab 3.3 mm further from the top face (the old wrong dimension) cannot slide in",
+     slide_in(servo_solid(p_old_tab, layout(p_old_tab)), body)),
+    ("control: boss 3 mm wider than allowed cannot slide in", slide_in(servo_solid(p_big_boss, layout(p_big_boss)), body)),
+    ("control: servo 0.9 mm thicker than allowed cannot slide in",
+     slide_in(Pos(0, L.hinge_y - layout(p_wide).hinge_y, 0) * servo_solid(p_wide, layout(p_wide)), body)),
+    ("control: servo case 1 mm longer than allowed cannot slide in", slide_in(servo_solid(p_long, layout(p_long)), body)),
 ]
 bad = [n for n, v in controls if v <= 1.0]
 for n, v in controls:
