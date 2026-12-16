@@ -19,6 +19,9 @@ const brand = (s) => s.addImage({path: LOGO, x: 10.25, y: 0.5, w: 2.4, h: 0.4206
 const footer = (s, n) => s.addText(`KANGALIFE  /  AUTO-DUSTBIN  /  ${n}`, {x: 0.7, y: 7.0, w: 6, h: 0.3, fontFace: MONO, fontSize: 10, color: DIM, margin: 0, isTextBox: true});
 
 const ORANGE = 'FF8A3D';
+import fs from 'node:fs';
+const CLASSMATE_PHOTO = 'out/photos/classmate-bin.jpg';
+const hasClassmate = fs.existsSync(CLASSMATE_PHOTO);
 const chip = (s, text, w = 3.6) => {
 	s.addShape(pres.ShapeType.roundRect, {x: 10.0 - w, y: 0.45, w, h: 0.34, fill: {color: BG}, line: {color: ORANGE, width: 1}, rectRadius: 0.17, objectName: 'Status chip'});
 	s.addText(text, {x: 10.0 - w, y: 0.45, w, h: 0.34, fontFace: MONO, fontSize: 9.5, bold: true, color: ORANGE, align: 'center', valign: 'middle', margin: 0, isTextBox: true});
@@ -358,7 +361,7 @@ s.addNotes('Findings. One: printed holes and channels print smaller than modelle
 // 13 Next design
 s = pres.addSlide(); bg(s);
 brand(s); title(s, '13 / NEXT DESIGN', 'Direct drive: the servo turns the lid');
-chip(s, 'PROPOSED, NOT YET TESTED', 3.5);
+chip(s, 'V3.1 MODELLED, COUPON TESTED ONCE', 4.2);
 // schematic (not to scale)
 s.addText('SIDE VIEW, SCHEMATIC, NOT TO SCALE', {x: 0.7, y: 1.85, w: 6.2, h: 0.3, fontFace: MONO, fontSize: 10, color: DIM, charSpacing: 2, margin: 0, isTextBox: true});
 s.addShape(pres.ShapeType.roundRect, {x: 2.6, y: 4.1, w: 4.2, h: 2.4, fill: {color: '0A1117'}, line: {color: '2A3E4B', width: 1.25}, rectRadius: 0.05, objectName: 'Bin outline'});
@@ -373,51 +376,94 @@ s.addShape(pres.ShapeType.ellipse, {x: 1.53, y: 4.5, w: 0.44, h: 0.44, fill: {co
 s.addText('Servo shaft = hinge axis, below the rim', {x: 0.7, y: 6.62, w: 6.2, h: 0.3, fontFace: HEAD, fontSize: 11.5, color: TEXT, margin: 0, isTextBox: true});
 const nd = [
 	['One joint, no rod', 'The shaft sits on the hinge axis and the horn is screwed to a lid arm. No rod, slot or channel to jam.'],
-	['Hinge axis drops below the rim', 'The SG90 body rises 6.1 mm above its shaft, so the axis moves about 7 to 8 mm down. Lid arms reach into slots.'],
+	['Hinge axis drops below the rim', 'The servo body rises above its shaft, so the axis sits 15 mm below the rim. Lid arms swing in slots, and the slot wall is the hard stop.'],
 	['Both servo types', 'Positional: write 88 degrees. Continuous: a timed move into a hard stop at each end.'],
-	['More torque margin', 'About 3x on a solid lid and 6x at light infill, against 1.4x for the crank. Estimates.'],
+	['More torque margin', 'About 3x on a solid lid and 6x at light infill, against 1.4x for the crank. Estimates, not yet measured.'],
 ];
 nd.forEach(([h, b], i) => walkStep(s, i + 1, h, b, 7.3, 1.95 + i * 1.2, 5.33));
 footer(s, '14');
-s.addNotes('Proposed, not built yet. The servo shaft is the hinge, so there is no rod, no slot and no channel. Because the servo body stands 6.1 mm above its shaft, the hinge axis has to move below the rim and the lid gets arms that reach into slots in the rear column. We decided to support both servo types, with the continuous one in mind, and the bin body, lid, tray and plinth will be reprinted. The picture is a schematic only. Full write up: docs/cad/REDESIGN-direct-drive.md. Fallback if the column is too weak: a raised hump on the lid.');
+s.addNotes('Designed in CAD as v3.1 and test printed once as a small coupon (next slide). The servo shaft is the hinge, so there is no rod, no slot and no channel. Because the servo body stands above its shaft, the hinge axis has to move below the rim, 15 mm in the current model, and the lid gets arms that swing in slots in the rear column. We decided to support both servo types, with the continuous one in mind, and the bin body, lid, tray and plinth will be reprinted. The picture is a schematic only. Full write up: docs/cad/DESIGN-v3.md and docs/cad/REDESIGN-direct-drive.md.');
 
-// 14 Test plan and video
+// 14 First print of the new design
 s = pres.addSlide(); bg(s);
-brand(s); title(s, '14 / TEST PLAN', 'Try it before we call it done');
-chip(s, 'PROPOSED, NOT YET TESTED', 3.5);
-const plan = [
-	'Print a coupon: servo pocket, lid arm, horn mount',
-	'Confirm the servo type with a neutral pulse',
-	'Tune open and close times on the coupon',
-	'Reprint body, lid, tray and plinth, run 100 cycles',
-	'Update CAD checks, STLs and the assembly guide',
-	'Update this deck and re-render the video',
+brand(s); title(s, '14 / FIRST PRINT OF THE NEW DESIGN', 'The arm works. The servo did not fit.');
+chip(s, 'COUPON PRINTED 16 DEC', 3.3);
+const photos = [
+	['out/photos/coupon_servo.jpg', 'Servo on the coupon: it will not sit in the pocket', 'Photo of the real servo resting on top of the printed coupon, not seated in its pocket'],
+	['out/photos/calipers.jpg', 'Measuring the real servo: 32.3 mm across the tabs', 'Photo of calipers reading 32.3 mm across the mounting tabs of the micro servo'],
+	['out/photos/coupon_arm.jpg', 'Printed lid arm in its slot: it swings well', 'Photo of the printed coupon with the lid arm sitting in its slot'],
 ];
-plan.forEach((t2, i) => {
-	const y = 1.95 + i * 0.78;
-	s.addShape(pres.ShapeType.ellipse, {x: 0.7, y, w: 0.5, h: 0.5, fill: {color: PANEL}, line: {color: CYAN, width: 1.5}, objectName: `Plan marker ${i + 1}`});
-	s.addText(String(i + 1), {x: 0.7, y, w: 0.5, h: 0.5, align: 'center', valign: 'middle', fontFace: MONO, fontSize: 15, bold: true, color: CYAN, margin: 0, isTextBox: true});
-	s.addText(t2, {x: 1.45, y: y + 0.02, w: 5.6, h: 0.46, fontFace: HEAD, fontSize: 16, color: TEXT, margin: 0, valign: 'middle', isTextBox: true});
+photos.forEach(([path, cap, alt], i) => {
+	const x = 0.7 + i * 2.97;
+	s.addImage({path, x, y: 1.85, w: 2.775, h: 3.7, altText: alt});
+	s.addText(cap, {x, y: 5.62, w: 2.775, h: 0.7, fontFace: HEAD, fontSize: 11.5, color: DIM, margin: 0, valign: 'top', isTextBox: true});
 });
-s.addShape(pres.ShapeType.roundRect, {x: 7.5, y: 1.95, w: 5.13, h: 4.6, fill: {color: PANEL}, line: {color: ORANGE, width: 1.75}, rectRadius: 0.12, objectName: 'Video note'});
-s.addText('THE VIDEO NEEDS UPDATING', {x: 7.8, y: 2.15, w: 4.6, h: 0.35, fontFace: MONO, fontSize: 13, bold: true, color: ORANGE, charSpacing: 2, margin: 0, isTextBox: true});
-s.addText('The reveal film shows the push rod: the horn and rod callouts, the lid drive label and the line "One servo. One rod. Zero touch."', {x: 7.8, y: 2.65, w: 4.6, h: 1.3, fontFace: HEAD, fontSize: 14, color: TEXT, margin: 0, valign: 'top', isTextBox: true});
-s.addText('Do not publish it as the final product film. After the direct-drive design has been tried and tested, rebuild the model, update the overlays and timeline, and re-render.', {x: 7.8, y: 4.0, w: 4.6, h: 1.3, fontFace: HEAD, fontSize: 14, color: DIM, margin: 0, valign: 'top', isTextBox: true});
-s.addText('reveal/src: Overlay2.tsx, timeline2.ts, Scene2.tsx, public/smart-bin.glb', {x: 7.8, y: 5.55, w: 4.6, h: 0.8, fontFace: MONO, fontSize: 10.5, color: CYAN, margin: 0, valign: 'top', isTextBox: true});
+s.addShape(pres.ShapeType.roundRect, {x: 9.75, y: 1.85, w: 2.88, h: 3.7, fill: {color: PANEL}, line: {color: ORANGE, width: 1.5}, rectRadius: 0.1, objectName: 'Why it failed'});
+s.addText('WHY IT FAILED', {x: 9.95, y: 1.98, w: 2.5, h: 0.3, fontFace: MONO, fontSize: 11, bold: true, color: ORANGE, charSpacing: 2, margin: 0, isTextBox: true});
+s.addText([
+	{text: 'Our servo model was a guess.', options: {bold: true, color: TEXT, breakLine: true}},
+	{text: 'The real one has a round boss around the shaft, a tab about 3 mm closer to the top, and a shaft 1.6 mm further from the end.', options: {color: DIM, breakLine: true}},
+	{text: ' ', options: {breakLine: true}},
+	{text: 'The CAD checks still passed.', options: {bold: true, color: TEXT, breakLine: true}},
+	{text: 'They tested the final position with the wrong servo. The model is fixed and now also slides the servo in from the back.', options: {color: DIM}},
+], {x: 9.95, y: 2.4, w: 2.5, h: 3.8, fontFace: HEAD, fontSize: 12, margin: 0, valign: 'top', paraSpaceAfter: 2, isTextBox: true});
 footer(s, '15');
-s.addNotes('The plan. Print a small coupon first, because the last mechanism failed on fit. Confirm which servo we really have. Tune timing on the coupon. Only then reprint the large parts. The reveal video currently shows the push rod, so it is out of date for the direct drive design. This deck also needs a final pass: remove the PROPOSED tags, rewrite the push rod slides and swap in new stills. Details are in docs/cad/REDESIGN-direct-drive.md.');
+s.addNotes('First physical test of the direct drive design, a small coupon that carries the servo pocket and one lid arm. The good news: the lid arm swings smoothly in its slot, so the arm and slot design works. The bad news: the servo does not fit. We had modelled it from datasheet numbers. Photos of the real servo showed a raised round boss around the shaft that the model did not have, a mounting tab 3 mm closer to the top than we assumed, and a shaft 1.6 mm further from the end. The model has been corrected using measurements from these photos and now has a check that slides the servo in from the back, with controls that fail on the old wrong numbers. The corrected coupon is ready to print. Lesson: measure the real part before modelling around it. Details: docs/cad/SERVO-MEASUREMENTS.md.');
+
+// 15 Where we are
+s = pres.addSlide(); bg(s);
+brand(s); title(s, '15 / WHERE WE ARE', 'Paused here. The next print is ready.');
+chip(s, 'PAUSED FOR THE BREAK', 3.1);
+const plan = [
+	[true, 'Print a coupon: servo pocket and lid arm', 'Arm works, servo did not fit'],
+	[true, 'Measure the real servo and fix the model', 'New numbers, slide in check added'],
+	[false, 'Reprint the coupon and test the servo', 'Next. File is ready'],
+	[false, 'Measure the horn, then print lid, body, tray', 'Horn size is still an estimate'],
+	[false, 'Tune open and close times, run 100 cycles', 'Firmware needs updating for direct drive'],
+	[false, 'Update the deck and re-render the video', 'After the new design is tested'],
+];
+plan.forEach(([done, t2, note], i) => {
+	const y = 1.95 + i * 0.78;
+	s.addShape(pres.ShapeType.ellipse, {x: 0.7, y, w: 0.5, h: 0.5, fill: {color: done ? CYAN : PANEL}, line: {color: CYAN, width: 1.5}, objectName: `Plan marker ${i + 1}`});
+	s.addText(done ? 'OK' : String(i + 1), {x: 0.7, y, w: 0.5, h: 0.5, align: 'center', valign: 'middle', fontFace: MONO, fontSize: done ? 12 : 15, bold: true, color: done ? BG : CYAN, margin: 0, isTextBox: true});
+	s.addText(t2, {x: 1.45, y: y - 0.04, w: 5.8, h: 0.34, fontFace: HEAD, fontSize: 15.5, bold: done, color: TEXT, margin: 0, valign: 'middle', isTextBox: true});
+	s.addText(note, {x: 1.45, y: y + 0.28, w: 5.8, h: 0.28, fontFace: HEAD, fontSize: 11.5, color: DIM, margin: 0, valign: 'middle', isTextBox: true});
+});
+s.addShape(pres.ShapeType.roundRect, {x: 7.8, y: 1.95, w: 4.83, h: 2.15, fill: {color: PANEL}, line: {color: CYAN, width: 1.25}, rectRadius: 0.12, objectName: 'Ready note'});
+s.addText('READY TO PRINT', {x: 8.1, y: 2.1, w: 4.3, h: 0.3, fontFace: MONO, fontSize: 12, bold: true, color: CYAN, charSpacing: 2, margin: 0, isTextBox: true});
+s.addText('Corrected model, slicer plates and a step by step test sheet are in the repo, branch feat-cad-v3. Coupon first (about an hour), then the lid and tray, then the body.', {x: 8.1, y: 2.5, w: 4.3, h: 1.5, fontFace: HEAD, fontSize: 13.5, color: TEXT, margin: 0, valign: 'top', isTextBox: true});
+s.addShape(pres.ShapeType.roundRect, {x: 7.8, y: 4.3, w: 4.83, h: 2.25, fill: {color: PANEL}, line: {color: ORANGE, width: 1.75}, rectRadius: 0.12, objectName: 'Video note'});
+s.addText('THE VIDEO NEEDS UPDATING', {x: 8.1, y: 4.45, w: 4.3, h: 0.3, fontFace: MONO, fontSize: 12, bold: true, color: ORANGE, charSpacing: 2, margin: 0, isTextBox: true});
+s.addText('The reveal film still shows the push rod ("One servo. One rod. Zero touch."). Do not publish it as final. Re-render after the direct drive is tested.', {x: 8.1, y: 4.85, w: 4.3, h: 1.6, fontFace: HEAD, fontSize: 13, color: DIM, margin: 0, valign: 'top', isTextBox: true});
+footer(s, '16');
+s.addNotes('Where the project stands. Two steps are done: the first coupon print and the model fix. We are pausing here for now. The corrected files are in the repo on branch feat-cad-v3, with plates ready to slice and a test sheet, so the next print can happen over the break. The horn size is still an estimate and needs measuring before the lid is printed. The firmware has not been updated for the direct drive lid yet. The film and this deck still describe the push rod in places and need a final pass once the new design is tested.');
+
+if (hasClassmate) {
+	s = pres.addSlide(); bg(s);
+	brand(s); title(s, '16 / ANOTHER BIN', 'A classmate built one too');
+	s.addImage({path: CLASSMATE_PHOTO, x: 0.7, y: 1.85, w: 7.2, h: 4.75, sizing: {type: 'contain', w: 7.2, h: 4.75}, altText: "A classmate's bin, designed in Tinkercad and nearly fully assembled"});
+	const cm = [
+		['Designed in Tinkercad', 'A different route to the same idea: a bin that opens on its own.'],
+		['Nearly assembled', 'Built and put together by a classmate, close to finished.'],
+		['Our route', 'Parametric code in Python, with checks before every print.'],
+	];
+	cm.forEach(([h, b], i) => walkStep(s, i + 1, h, b, 8.4, 1.95 + i * 1.5, 4.2));
+	footer(s, '17');
+	s.addNotes("A classmate designed his own bin in Tinkercad and has almost finished assembling it. Tinkercad is quick and visual. Ours is parametric code, which lets us change one number and rebuild every part, and run checks before printing.");
+}
 
 // 3 Specs
+const specKick = hasClassmate ? '17' : '16';
 s = pres.addSlide(); bg(s);
-brand(s); title(s, '15 / TECHNICAL SPECS', 'The numbers behind the print');
+brand(s); title(s, `${specKick} / TECHNICAL SPECS`, 'The numbers behind the print');
 const rows = [
 	['Controller', 'ESP32-C3, external 5 V supply, common ground'],
 	['Sensor', 'HC-SR04 (TRIG GPIO 3, ECHO via level shifter to GPIO 1)'],
-	['Actuator', 'SG90 servo on GPIO 5, 0 to 90 degrees, 16 mm crank (direct drive proposed, see Next design)'],
+	['Actuator', 'Micro 9g servo on GPIO 5. Printed v2: 16 mm crank and push rod. v3.1: direct drive, 0 to 88 degrees'],
 	['Status LEDs', 'Red GPIO 6 (closed), green GPIO 8 (open)'],
 	['Open threshold', '20 cm (firmware)'],
 	['Bin cavity', '72 x 92 x 116 mm'],
-	['Overall', '86 x 126.8 mm footprint, 155 mm to rim, 161 mm with lid'],
+	['Overall', 'Printed v2: 86 x 126.8 mm, 155 mm to rim. v3.1 (not yet printed): 86 x 130.3 mm, 155 mm to rim'],
 	['Lid', '6 mm plate, 2 mm locating lip, 0.3 mm gap, 88 degree stop'],
 	['Torque margin', 'Crank about 1.4x solid, over 3x light infill. Direct drive about 3x and 6x (estimates)'],
 ];
@@ -426,8 +472,8 @@ const tbl = rows.map(([a, b]) => [
 	{text: b, options: {fontFace: HEAD, fontSize: 14, color: TEXT}},
 ]);
 s.addTable(tbl, {x: 0.7, y: 1.95, w: 11.9, colW: [2.6, 9.3], rowH: 0.52, fill: {color: PANEL}, border: {type: 'solid', pt: 0.75, color: '1B2A35'}, valign: 'middle', margin: [0, 0.2, 0, 0.2]});
-chip(s, 'CURRENT BUILD, PUSH ROD', 3.6);
-footer(s, '16');
+chip(s, 'PRINTED BUILD IS V2, V3.1 IN CAD', 4.4);
+footer(s, String(Number(specKick) + 1));
 s.addNotes('Numbers come from params.py, test-results.md and the CAD design notes. Torque margin is an estimate: lid about 95 g solid PLA, about 7.9 N to hold, SG90 gives about 11 N at the crank.');
 
 await pres.writeFile({fileName: 'out/auto-dustbin-deck.pptx'});
