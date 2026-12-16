@@ -17,13 +17,13 @@ export const FPS = 30;
 export const WIDTH = 1920;
 export const HEIGHT = 1080;
 export const S = 0.01;
-export const B0 = BEATS[61];
-export const bf = (j: number) => BEATS[61 + j] - B0; // frame (from block start) of beat j
-export const TOTAL = Math.round(BEATS[117] - BEATS[61]);
-export const A_LEN = Math.round(bf(24));
+export const B0 = BEATS[77];
+export const bf = (j: number) => BEATS[77 + j] - B0; // frame (from block start) of beat j
+export const TOTAL = Math.round(BEATS[117] - BEATS[77]);
+export const A_LEN = Math.round(bf(12));
 export const B_LEN = TOTAL - A_LEN;
 /** Frame (from the start of segment B) of beat j of segment B. */
-export const bg = (j: number) => BEATS[85 + j] - BEATS[85];
+export const bg = (j: number) => BEATS[89 + j] - BEATS[89];
 
 type Vec3 = [number, number, number];
 const CYAN = '#3de6ff';
@@ -236,9 +236,11 @@ type BinProps = {
 	hot?: number;
 	led?: {red: number; green: number};
 	logo?: {pos: Vec3; size: number};
+	rod?: {rise: number; horn: number}; // v2 push rod animation (CAD units, radians)
 };
+const V2_SHAFT: Vec3 = [-8, 51, 10.1];
 
-const Bin: React.FC<BinProps> = ({src, x, mirror = false, ghost = 0, dim = 1, lid = 0, hinge, hornWithLid = false, hot = 0, led = {red: 2.2, green: 0}, logo}) => {
+const Bin: React.FC<BinProps> = ({src, x, mirror = false, ghost = 0, dim = 1, lid = 0, hinge, hornWithLid = false, hot = 0, led = {red: 2.2, green: 0}, logo, rod}) => {
 	const gltf = useGLTF(staticFile(src)) as unknown as {scene: THREE.Group};
 	const glow = useGlow();
 	const logoTex = useTexture(staticFile('logo-mark.png'));
@@ -273,7 +275,7 @@ const Bin: React.FC<BinProps> = ({src, x, mirror = false, ghost = 0, dim = 1, li
 			<group rotation={[-Math.PI / 2, 0, 0]} scale={S}>
 				{parts.map(({name, geometry, edges}) => {
 					const o = opOf(name);
-					const isHot = name === 'servo' || name === 'horn' ? hot : 0;
+					const isHot = name === 'servo' || name === 'horn' || name === 'rod' ? hot : 0;
 					const big = name === 'body' || name === 'plinth' || name === 'lid';
 					const lineO = (big ? 0.5 : 0.32) * smoothstep(0.04, 0.6, 1 - o / dim) * (mirror ? 0.25 : 1);
 					const lines = (edges && lineO > 0.005) ? (
@@ -294,14 +296,23 @@ const Bin: React.FC<BinProps> = ({src, x, mirror = false, ghost = 0, dim = 1, li
 							</group>
 						);
 					}
-					return (
-						<React.Fragment key={name}>
+					const inner = (
+						<>
 							<mesh geometry={geometry} renderOrder={o < 0.999 ? 5 : 0}>
 								<Mat name={name} o={o} hot={isHot} mirror={mirror} double={name === 'body' || name === 'plinth'} />
 							</mesh>
 							{lines}
-						</React.Fragment>
+						</>
 					);
+					if (rod && name === 'rod') return <group key={name} position={[0, 0, rod.rise]}>{inner}</group>;
+					if (rod && name === 'horn') {
+						return (
+							<group key={name} position={V2_SHAFT} rotation={[0, -rod.horn, 0]}>
+								<group position={[-V2_SHAFT[0], -V2_SHAFT[1], -V2_SHAFT[2]]}>{inner}</group>
+							</group>
+						);
+					}
+					return <React.Fragment key={name}>{inner}</React.Fragment>;
 				})}
 
 				{!mirror && logo && (
@@ -493,45 +504,47 @@ const Corner: React.FC<{o: number}> = ({o}) => (
 	</div>
 );
 
-// ------------------------------------------------------------------ SEGMENT A: direct drive
+// ------------------------------------------------------------------ SEGMENT A: v2 push rod versus v3 direct drive, side by side
 const V3_HINGE: Vec3 = [0, 55.1, 140];
+const V2_HINGE: Vec3 = [0, 58.2, 158.3];
 const LID_OPEN = 88;
-const lidPointV3 = (p: Vec3, deg: number): Vec3 => {
-	const a = -THREE.MathUtils.degToRad(deg);
-	const dy = p[1] - V3_HINGE[1];
-	const dz = p[2] - V3_HINGE[2];
-	return [p[0], V3_HINGE[1] + dy * Math.cos(a) - dz * Math.sin(a), V3_HINGE[2] + dy * Math.sin(a) + dz * Math.cos(a)];
-};
+const V2_MAX = 80;
+const XA = {v2: -190, v3: 190};
 
 const A_KEYS: [number, Pose][] = [
-	[0, P(560, 28, 250, 85)],
-	[bf(5), P(370, -48, 235, 125)],
-	[bf(9), P(600, -58, 300, 140)],
-	[bf(13), P(630, -66, 310, 145)],
-	[bf(18), P(560, -74, 290, 140)],
-	[A_LEN, P(560, -66, 290, 125)],
+	[0, P(1160, 12, 320, 92)],
+	[bf(4), P(1120, -18, 340, 96)],
+	[bf(8), P(1120, -34, 345, 96)],
+	[A_LEN, P(1160, -22, 340, 96)],
 ];
 const aState = (f: number) => {
-	const ghost = smoothstep(bf(1), bf(5), f);
-	const lidDeg = LID_OPEN * (sp(f, bf(8), 46) - sp(f, bf(16), 46));
-	const open = lidDeg / LID_OPEN;
-	const hot = fadeIO(f, bf(3), bf(23), 16);
+	const ghost = smoothstep(2, bf(2), f);
+	const open = sp(f, bf(3), 40) - sp(f, bf(9), 36);
+	const lid3 = LID_OPEN * open;
+	const lid2 = V2_MAX * open;
+	const rise = 7.2 * Math.sin(THREE.MathUtils.degToRad(lid2));
+	const horn = Math.asin(Math.min(0.99, rise / 16));
+	const hot = fadeIO(f, bf(1), A_LEN + 4, 12);
 	const red = (1 - smoothstep(0, 0.2, open)) * 2.2;
 	const green = smoothstep(0.12, 0.5, open) * 2.6;
-	return {ghost, lidDeg, hot, led: {red, green}};
+	return {ghost, lid3, lid2, rise, horn, hot, led: {red, green}};
 };
 
 const SceneA: React.FC<{f: number}> = ({f}) => {
 	const pose = spline(A_KEYS, f);
 	const s = aState(f);
-	const lid = THREE.MathUtils.degToRad(s.lidDeg);
-	const common = {src: 'ex/v3.glb', x: 0, hinge: V3_HINGE, hornWithLid: true, ghost: s.ghost, lid, hot: s.hot, led: s.led, logo: {pos: [0, -65.7, 73] as Vec3, size: 22}};
+	const draw = (mirror: boolean) => (
+		<>
+			<Bin src="smart-bin.glb" x={XA.v2} hinge={V2_HINGE} mirror={mirror} ghost={s.ghost} lid={THREE.MathUtils.degToRad(s.lid2)} hot={s.hot} led={s.led} logo={{pos: [0, -65.9, 62], size: 38}} rod={{rise: s.rise, horn: s.horn}} />
+			<Bin src="ex/v3.glb" x={XA.v3} hinge={V3_HINGE} hornWithLid mirror={mirror} ghost={s.ghost} lid={THREE.MathUtils.degToRad(s.lid3)} hot={s.hot} led={s.led} logo={{pos: [0, -65.7, 73], size: 22}} />
+		</>
+	);
 	return (
 		<>
 			<CameraRig pose={pose} />
-			<Stage pools={[0]} />
-			<Bin {...common} mirror />
-			<Bin {...common} />
+			<Stage pools={[XA.v2, XA.v3]} poolR={9} floorR={260} />
+			{draw(true)}
+			{draw(false)}
 		</>
 	);
 };
@@ -539,30 +552,24 @@ const SceneA: React.FC<{f: number}> = ({f}) => {
 const OverlayA: React.FC<{f: number}> = ({f}) => {
 	const pose = spline(A_KEYS, f);
 	const s = aState(f);
-	const cards: Card[] = [
-		{n: '01 / 03', title: 'SERVO ON THE HINGE', lines: ['Shaft sits on the hinge axis', 'Horn bolts straight to the lid arm'], side: 'right', y: 640, a: bf(5), b: A_LEN + 4, anchor: [30, 55.1, 134], pose},
-		{n: '02 / 03', title: 'NO ROD, NO CRANK', lines: ['The push rod and its channel are gone', 'Fewer tight joints to jam'], side: 'right', y: 420, a: bf(9), b: A_LEN + 4, anchor: lidPointV3([10, 55.1, 148], s.lidDeg), pose},
-		{n: '03 / 03', title: 'ARMS IN SLOTS', lines: ['Lid arms swing inside the rear column', 'Slot wall is the hard stop at 88 deg'], side: 'right', y: 200, a: bf(13), b: A_LEN + 4, anchor: lidPointV3([-30, 55.1, 150], s.lidDeg), pose},
-	];
-	const row = (k: string, v: string, col: string) => (
-		<div style={{display: 'flex', alignItems: 'center', gap: 14, marginBottom: 8}}>
-			<div style={{width: 11, height: 11, borderRadius: 6, background: col, boxShadow: `0 0 12px ${col}`}} />
-			<div style={{fontFamily: MONO, fontSize: 19, color: DIM, letterSpacing: 2, width: 110}}>{k}</div>
-			<div style={{fontFamily: MONO, fontSize: 19, color: TEXT, letterSpacing: 2}}>{v}</div>
-		</div>
-	);
-	const co = fadeIO(f, bf(2), A_LEN + 2, 14);
+	const tag = (x: number, big: string, small: string, col: string, final: boolean, lines: string[], lo: number) => {
+		const p = project(pose, [0, -62, 0], x);
+		const o = smoothstep(lo, lo + 14, f);
+		return (
+			<div style={{position: 'absolute', left: p.x - 230, top: p.y + 30, width: 460, textAlign: 'center', opacity: o}}>
+				<div style={{fontFamily: HEAD, fontWeight: 700, fontSize: 46, color: TEXT, letterSpacing: 3}}>{big}</div>
+				<div style={{fontFamily: MONO, fontSize: 20, color: col, letterSpacing: 4, marginTop: 4}}>{small}</div>
+				<div style={{marginTop: 12, fontFamily: MONO, fontSize: 20, color: TEXT, letterSpacing: 2, lineHeight: 1.5}}>{lines.map((l) => <div key={l}>{l}</div>)}</div>
+				{final && <div style={{display: 'inline-block', marginTop: 10, padding: '6px 16px', border: `1.5px solid ${CYAN}`, fontFamily: MONO, fontSize: 19, color: CYAN, letterSpacing: 5}}>FINAL DESIGN</div>}
+			</div>
+		);
+	};
 	return (
 		<>
-			{cards.map((c) => <CardView key={c.n} c={c} f={f} />)}
-			<Kicker kicker="NEXT DESIGN / V3.1" title={['THE SERVO', 'IS THE HINGE.']} o={fadeIO(f, 4, bf(10), 14)} />
-			<Corner o={clamp01(f / 12)} />
-			{co > 0 && (
-				<div style={{position: 'absolute', left: 110, top: 880, opacity: co, padding: '16px 24px', background: 'rgba(5,10,16,0.55)', border: '1px solid rgba(255,178,61,0.4)'}}>
-					{row('STATUS', 'IN CAD, NOT YET TESTED', AMBER)}
-					{row('COUPON', 'ARM WORKS, SERVO FIT FIXED', '#2dff7a')}
-				</div>
-			)}
+			<Kicker kicker="WHAT CHANGED" title={['THE ROD IS GONE.', 'THE SERVO IS THE HINGE.']} o={fadeIO(f, 2, A_LEN - 4, 10)} />
+			<Corner o={1} />
+			{tag(XA.v2, 'V2', 'PUSH ROD', AMBER, false, ['Servo crank and a 3 mm rod', 'Lifts the lid from below'], 6)}
+			{tag(XA.v3, 'V3', 'DIRECT DRIVE', CYAN, true, ['Servo shaft is the hinge', 'No rod, nothing to jam'], 16)}
 			<Flash f={f} />
 		</>
 	);
@@ -572,7 +579,7 @@ export const DriveV3: React.FC = () => {
 	const f = useCurrentFrame();
 	return (
 		<AbsoluteFill style={{background: BGC}}>
-			<ThreeCanvas width={WIDTH} height={HEIGHT} dpr={1} camera={{fov: 30, near: 1, far: 600, position: [0, 1, 70]}} gl={{antialias: true, toneMapping: THREE.AgXToneMapping, toneMappingExposure: 1.12}} style={{position: 'absolute', inset: 0}}>
+			<ThreeCanvas width={WIDTH} height={HEIGHT} dpr={1} camera={{fov: 30, near: 1, far: 800, position: [0, 1, 70]}} gl={{antialias: true, toneMapping: THREE.AgXToneMapping, toneMappingExposure: 1.12}} style={{position: 'absolute', inset: 0}}>
 				<SceneA f={f} />
 			</ThreeCanvas>
 			<Finish />
@@ -586,13 +593,13 @@ const XS = {v1: -330, v2: -120, v3: 100, cm: 330};
 const NAMES: {id: keyof typeof XS; short: string; sub: string}[] = [
 	{id: 'v1', short: 'V1', sub: 'MESH ONLY'},
 	{id: 'v2', short: 'V2', sub: 'PUSH ROD'},
-	{id: 'v3', short: 'V3.1', sub: 'DIRECT DRIVE'},
+	{id: 'v3', short: 'V3', sub: 'FINAL DESIGN'},
 	{id: 'cm', short: 'SHUAIB', sub: 'TINKERCAD'},
 ];
 const viewW = (d: number, fov = 30) => 2 * d * Math.tan(THREE.MathUtils.degToRad(fov / 2)) * (16 / 9);
 const take = (id: keyof typeof XS, d: number, az: number, h: number, th: number, shift = 0.15): Pose => P(d, az, h, th, XS[id] - shift * viewW(d));
 const WIDE = P(1230, 6, 300, 25, 35);
-const T = [4, 9, 14, 19, 24]; // take boundaries in beats
+const T = [3, 7, 11, 16, 21]; // take boundaries in beats
 const B_KEYS: [number, Pose][] = [
 	[0, P(1560, 14, 340, 25, 35)],
 	[bg(T[0] - 1), WIDE],
@@ -604,7 +611,7 @@ const B_KEYS: [number, Pose][] = [
 	[bg(T[3] - 1), take('v3', 740, -14, 290, 110)],
 	[bg(T[3] + 1), take('cm', 860, 6, 470, 20, 0.12)],
 	[bg(T[4] - 1), take('cm', 830, -10, 450, 20, 0.12)],
-	[bg(T[4] + 2), WIDE],
+	[bg(T[4] + 1), WIDE],
 	[B_LEN, P(1180, -3, 290, 25, 35)],
 ];
 const focusOf = (f: number, k: number) => {
@@ -620,7 +627,7 @@ const dimOf = (f: number, k: number) => {
 	return 1 - 0.82 * anyTake * (1 - focusOf(f, k));
 };
 const bState = (f: number) => {
-	const lidDeg = LID_OPEN * (sp(f, bg(15), 46) - sp(f, bg(18), 40));
+	const lidDeg = LID_OPEN * (sp(f, bg(12), 40) - sp(f, bg(15), 36));
 	const open = lidDeg / LID_OPEN;
 	return {lidDeg, led: {red: (1 - smoothstep(0, 0.2, open)) * 2.2, green: smoothstep(0.12, 0.5, open) * 2.6}};
 };
@@ -654,7 +661,7 @@ const SceneB: React.FC<{f: number}> = ({f}) => {
 const TAKE_CARDS: {k: number; title: string; lines: string[]; status?: [string, string]; anchor: Vec3; ox: number}[] = [
 	{k: 0, title: 'V1  /  MESH ONLY', lines: ['STL meshes, not editable', 'Flat lid slab, no lid drive', 'Electronics in a box beside the bin'], anchor: [36.8, 0, 126], ox: XS.v1},
 	{k: 1, title: 'V2  /  PUSH ROD', lines: ['Built from code, every value editable', 'Servo crank and a 3 mm push rod', 'Electronics hidden in the plinth'], status: ['STATUS', 'PUSH ROD JAMMED IN TEST'], anchor: [0, 0, 150], ox: XS.v2},
-	{k: 2, title: 'V3.1  /  DIRECT DRIVE', lines: ['Servo shaft is the lid hinge', 'No rod, no crank, no slot', 'Same 86 mm wide outline as v2'], status: ['STATUS', 'IN CAD, NOT YET TESTED'], anchor: [0, -20, 158], ox: XS.v3},
+	{k: 2, title: 'V3  /  FINAL DESIGN', lines: ['Direct drive, servo shaft is the hinge', 'No rod, no crank, no slot', 'Same 86 mm wide outline as v2'], status: ['STATUS', 'FINAL, IN CAD, NOT YET TESTED'], anchor: [0, -20, 158], ox: XS.v3},
 	{k: 3, title: 'SHUAIB  /  TINKERCAD', lines: ['Designed by Shuaib in Tinkercad', 'Almost fully assembled', 'Shown as the print plate supplied'], anchor: [0, -30, 40], ox: XS.cm},
 ];
 
