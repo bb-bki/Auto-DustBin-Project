@@ -440,16 +440,16 @@ s.addNotes('Where the project stands. Two steps are done: the first coupon print
 
 if (hasClassmate) {
 	s = pres.addSlide(); bg(s);
-	brand(s); title(s, '16 / ANOTHER BIN', 'A classmate built one too');
-	s.addImage({path: CLASSMATE_PHOTO, x: 0.7, y: 1.85, w: 7.2, h: 4.75, sizing: {type: 'contain', w: 7.2, h: 4.75}, altText: "A classmate's bin, designed in Tinkercad and nearly fully assembled"});
+	brand(s); title(s, '16 / ANOTHER BIN', 'Shuaib built one too');
+	s.addImage({path: CLASSMATE_PHOTO, x: 0.7, y: 1.85, w: 7.2, h: 4.75, sizing: {type: 'contain', w: 7.2, h: 4.75}, altText: "Shuaib's bin, designed in Tinkercad and nearly fully assembled"});
 	const cm = [
-		['Designed in Tinkercad', 'A different route to the same idea: a bin that opens on its own.'],
-		['Nearly assembled', 'Built and put together by a classmate, close to finished.'],
+		['Designed in Tinkercad', 'A different route to the same idea: a bin built by Shuaib.'],
+		['Nearly assembled', 'Put together by Shuaib, close to finished.'],
 		['Our route', 'Parametric code in Python, with checks before every print.'],
 	];
 	cm.forEach(([h, b], i) => walkStep(s, i + 1, h, b, 8.4, 1.95 + i * 1.5, 4.2));
 	footer(s, '17');
-	s.addNotes("A classmate designed his own bin in Tinkercad and has almost finished assembling it. Tinkercad is quick and visual. Ours is parametric code, which lets us change one number and rebuild every part, and run checks before printing.");
+	s.addNotes("Shuaib designed his own bin in Tinkercad and has almost finished assembling it. Tinkercad is quick and visual. Ours is parametric code, which lets us change one number and rebuild every part, and run checks before printing.");
 }
 
 // 3 Specs
